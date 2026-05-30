@@ -26,3 +26,79 @@ com.xhs
     ├── util      # 工具类 JwtUtil、DateUtil
     ├── Result    # 统一返回对象 Result<T>
     └── PageResult # 统一分页返回对象
+
+
+=====开发顺序=====
+第 1 阶段：基础公共架构（先搭骨架，再写业务）
+1.完善 MyBatis 配置
+    检查 application.yml 里 mapper-locations、type-aliases-package 配置正确。
+2.编写 4 个 Mapper 接口 + 对应 XML 文件
+    User、Note、Comment、Like 各一套，基础 CRUD 先写好。
+3.创建 common 公共模块
+    统一返回类 Result<T>
+    分页返回类 PageResult
+    全局异常处理器 GlobalExceptionHandler
+4.创建枚举类
+    按 PDF 要求：NoteStatus、CommentStatus、ResultCode 状态枚举（替代魔法值）。
+5.配置类编写
+    跨域配置 CorsConfig
+    密码加密 PasswordEncoder（BCrypt）
+    Web 全局配置 WebConfig
+
+第 2 阶段：工具 & 认证基础
+6.工具类开发
+    JwtUtil（生成 / 解析 Token）、日期工具类。
+7.登录拦截器
+    编写 LoginInterceptor，校验请求头 Token，未登录拦截。
+8.拦截器注册
+    在 WebConfig 把拦截器加入拦截链，配置放行接口（登录、注册）。
+
+第 3 阶段：业务层基础架构
+9.Service 接口 + ServiceImpl 实现类
+    四个实体对应：UserService、NoteService、CommentService、LikeService，先注入 Mapper。
+10.Controller 基础骨架
+    创建四个 Controller，绑定请求路径，注入 Service。
+
+第 4 阶段：用户模块（先做登录注册，所有功能依赖它）
+11.注册功能
+    密码 BCrypt 加密、账号唯一性校验、写入用户表。
+12.登录功能
+    账号密码校验、生成 JWT Token、返回用户信息 + Token。
+13.用户信息查询 / 个人中心
+    根据 Token 获取当前登录用户 ID，查询用户资料。
+
+第 5 阶段：笔记核心模块
+14.图片上传功能
+    接收 MultipartFile、保存图片、返回 URL（适配笔记多图逗号分隔）。
+15.发布笔记
+    关联用户 ID、保存标题 / 内容 / 图片 URL、默认状态正常。
+16.笔记分页列表（瀑布流）
+    集成分页插件，实现首页笔记分页查询。
+17.笔记详情
+    根据 ID 查询笔记详情、关联发布人昵称头像。
+
+第 6 阶段：评论 & 回复模块（逻辑删除）
+18.一级评论发布
+    绑定笔记 ID、父评论 ID=0。
+19.子评论回复
+    支持回复评论，parentId 关联父评论 ID。
+20.评论逻辑删除
+    不物理删除，只修改 status=1，列表不展示已删除评论。
+21.笔记评论分页查询
+    查询当前笔记所有一级评论 + 对应子回复。
+
+第 7 阶段：点赞核心业务（面试重点，事务保证）
+22.点赞 / 取消点赞核心逻辑
+    用 @Transactional 事务：
+        未点赞：插入点赞记录 + 笔记点赞数 + 1
+        已点赞：删除点赞记录 + 笔记点赞数 - 1
+23.唯一性控制
+    利用数据库 user_id+note_id 联合唯一索引，防止重复点赞。
+24.查询是否已点赞
+    前端展示点赞高亮状态接口。
+
+第 8 阶段：收尾完善 & 测试
+25.所有接口异常兜底
+    业务异常抛出自定义异常，全局异常统一返回 Result。
+26.Postman 全接口测试
+    逐个测注册、登录、发笔记、点赞、评论、分页。
