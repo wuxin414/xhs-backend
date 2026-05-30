@@ -34,6 +34,3 @@ build/
 
 ### 数据库连接 ###
 src/main/resources/application.yml
-
-# 忽略 pom.xml
-pom.xml
