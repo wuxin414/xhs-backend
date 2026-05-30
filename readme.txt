@@ -28,17 +28,17 @@ com.xhs
     └── PageResult # 统一分页返回对象
 
 
-=====开发顺序=====
+=====开发任务=====
 第 1 阶段：基础公共架构（先搭骨架，再写业务）
 1.完善 MyBatis 配置     ✅
     检查 application.yml 里 mapper-locations、type-aliases-package 配置正确。
 2.编写 4 个 类 和对应的 Mapper 接口 + 对应 XML 文件     ✅
     User、Note、Comment、Like 各一套，基础 CRUD 先写好。
-3.创建 common 公共模块
+3.创建 common 公共模块     ✅
     统一返回类 Result<T>
     分页返回类 PageResult
     全局异常处理器 GlobalExceptionHandler
-4.创建枚举类
+4.创建枚举类     ✅
     按 PDF 要求：NoteStatus、CommentStatus、ResultCode 状态枚举（替代魔法值）。
 5.配置类编写
     跨域配置 CorsConfig
