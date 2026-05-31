@@ -1,32 +1,65 @@
 =====本项目遵循Git提交信息的标记=====
 feat：新增功能
 fix：修复 bug
-docs：只改文档、注释、readme
-style：调格式、空格、换行，不改逻辑
-refactor：重构代码（改结构不改功能）
-chore：构建 / 依赖 / 配置文件改动
+docs：文档 / 注释修改
+style：格式、空格、分号等（不改逻辑）
+refactor：重构（既不是 feat 也不是 fix）
+perf：性能优化
+test：新增 / 修改测试用例（单元测试、集成测试）
+build：构建系统、依赖、打包配置变更（如 pom.xml、gradle、npm 依赖）
+ci：CI 配置文件、脚本变更（GitHub Actions、Jenkins、GitLab CI）
+chore：其他杂项（不影响 src、test 的改动）
 
 
 =====项目总框架=====
-com.xhs
-├── config                     # 配置类包
-│   ├── CorsConfig             # 跨域配置
-│   ├── JwtConfig              # JWT密钥配置
-│   ├── PasswordEncoderConfig  # BCrypt密码加密
-│   └── WebConfig              # 拦截器、跨域统一配置
-├── entity                     # 数据库实体（user、note、comment、like 实体类）
-├── mapper                     # Mapper接口 操作数据库
-├── dto                        # 数据传输对象
-├── service                    # 业务层接口
-│   └── impl                   # 业务层实现类
-├── controller                 # 接口层 写登录/注册/笔记/点赞接口
-├── interceptor                # 登录Token拦截器
-└── common                     # 公共模块（核心！）
-    ├── enums                  # 枚举 NoteStatus、CommentStatus、ResultCode
-    ├── exception              # 全局异常处理
-    ├── util                   # 工具类 JwtUtil、DateUtil
-    ├── Result                 # 统一返回对象 Result<T>
-    └── PageResult             # 统一分页返回对象
+├── readme.txt                          # 项目说明与开发任务文档
+├── main/java/com/xhs/
+│   ├── XhsBackendApplication.java      # Spring Boot 启动类
+│   ├── config/                         # 配置模块（5个类）
+│   │   ├── CorsConfig.java             # 跨域配置
+│   │   ├── JwtConfig.java              # JWT 密钥配置
+│   │   ├── PasswordEncoderConfig.java  # BCrypt 密码加密
+│   │   ├── SecurityConfig.java         # Spring Security 配置
+│   │   └── WebConfig.java              # 拦截器注册 & 静态资源映射
+│   ├── entity/                         # 实体类（4个）
+│   │   ├── User.java                   # 用户
+│   │   ├── Note.java                   # 笔记
+│   │   ├── Comment.java                # 评论
+│   │   └── Like.java                   # 点赞
+│   ├── dto/                            # 数据传输对象（2个）
+│   │   ├── UserLoginDTO.java
+│   │   └── UserRegisterDTO.java
+│   ├── mapper/                         # MyBatis Mapper（4个）
+│   │   ├── UserMapper.java
+│   │   ├── NoteMapper.java
+│   │   ├── CommentMapper.java
+│   │   └── LikeMapper.java
+│   ├── service/                        # 业务层（5个接口 + 5个实现）
+│   │   ├── UserService.java / impl/UserServiceImpl.java       ✅ 已实现
+│   │   ├── NoteService.java / impl/NoteServiceImpl.java       ⬜ 空骨架
+│   │   ├── CommentService.java / impl/CommentServiceImpl.java ⬜ 空骨架
+│   │   ├── LikeService.java / impl/LikeServiceImpl.java       ⬜ 空骨架
+│   │   └── FileService.java / impl/FileServiceImpl.java       ✅ 已实现
+│   ├── controller/                     # 控制器（5个）
+│   │   ├── UserController.java         ✅ 注册/登录/用户信息
+│   │   ├── NoteController.java         ⬜ 空骨架
+│   │   ├── CommentController.java      ⬜ 空骨架
+│   │   ├── LikeController.java         ⬜ 空骨架
+│   │   └── FileController.java         ✅ 图片上传
+│   ├── interceptor/
+│   │   └── LoginInterceptor.java       # JWT 登录拦截器
+│   └── common/                         # 公共模块
+│       ├── Result.java                 # 统一响应体
+│       ├── PageResult.java             # 分页响应体
+│       ├── enums/                      # 枚举（ResultCode, NoteStatus, CommentStatus）
+│       ├── exception/                  # 异常处理（BusinessException, GlobalExceptionHandler）
+│       └── util/                       # 工具类（JwtUtil, DateUtil）
+├── main/resources/
+│   ├── application.yml                 # 主配置
+│   └── mapper/                         # MyBatis XML（4个）
+└── test/java/com/xhs/
+    ├── XhsBackendApplicationTests.java
+    └── test.http                       # HTTP 测试用例
 
 
 =====开发任务=====
