@@ -10,6 +10,7 @@ public enum ResultCode {
     UNAUTHORIZED(401, "未登录"),
     FORBIDDEN(403, "无权限"),
     SERVER_ERROR(500, "服务器异常"),
+    FILE_UPLOAD_ERROR(501, "文件上传失败"),
 
     // 业务异常
     USERNAME_EXIST(1001, "用户名已存在"),

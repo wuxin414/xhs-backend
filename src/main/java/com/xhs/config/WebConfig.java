@@ -4,6 +4,7 @@ import com.xhs.interceptor.LoginInterceptor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
@@ -23,7 +24,16 @@ public class WebConfig implements WebMvcConfigurer {
                 .excludePathPatterns(           // 放行不需要登录的接口
                         "/user/login",          // 登录接口
                         "/user/register",       // 注册接口
-                        "/error"               // 系统错误接口
+                        "/error",               // 系统错误接口
+                        "/images/**",    // 放行图片
+                        "/file/upload"   // 放行上传接口
                 );
+    }
+
+    // 静态资源映射：访问 /images/** → 自动去本地 upload/images 找文件
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        registry.addResourceHandler("/images/**")
+                .addResourceLocations("file:" + System.getProperty("user.dir") + "/upload/images/");
     }
 }
