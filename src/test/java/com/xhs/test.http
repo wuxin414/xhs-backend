@@ -66,3 +66,36 @@ GET http://localhost:8080/note/detail/1
 
 ### 9. 测试笔记详情（不存在的ID）
 GET http://localhost:8080/note/detail/999
+
+### =============================================
+### 第 6 阶段：评论 & 回复模块
+### =============================================
+
+### 10. 测试发布一级评论（需要Token，替换为实际noteId）
+POST http://localhost:8080/comment/publish
+Content-Type: application/json
+token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIiwidXNlcm5hbWUiOiJ0ZXN0IiwiaWF0IjoxNzgwMjE0NDQ0LCJleHAiOjE3ODAzMDA4NDR9.VerbVQygGPSrMs_PadlSUp1Ouirfnryux1s3BaTOd_o
+
+{
+  "noteId": 1,
+  "content": "写得真好，学到了！",
+  "parentId": 0
+}
+
+### 11. 测试发布子回复（回复上面的一级评论，替换为实际commentId）
+POST http://localhost:8080/comment/publish
+Content-Type: application/json
+token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIiwidXNlcm5hbWUiOiJ0ZXN0IiwiaWF0IjoxNzgwMjE0NDQ0LCJleHAiOjE3ODAzMDA4NDR9.VerbVQygGPSrMs_PadlSUp1Ouirfnryux1s3BaTOd_o
+
+{
+  "noteId": 1,
+  "content": "谢谢支持！",
+  "parentId": 1
+}
+
+### 12. 测试笔记评论列表（树形结构：一级评论+子回复）
+GET http://localhost:8080/comment/list/1
+
+### 13. 测试逻辑删除评论（替换为实际评论ID）
+DELETE http://localhost:8080/comment/delete/1
+token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIiwidXNlcm5hbWUiOiJ0ZXN0IiwiaWF0IjoxNzgwMjE0NDQ0LCJleHAiOjE3ODAzMDA4NDR9.VerbVQygGPSrMs_PadlSUp1Ouirfnryux1s3BaTOd_o

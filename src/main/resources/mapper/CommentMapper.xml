@@ -33,4 +33,38 @@
         select * from comment where note_id = #{noteId} and status = 0 order by create_time asc
     </select>
 
+    <!-- 评论VO：关联用户昵称、头像 -->
+    <resultMap id="CommentVOResultMap" type="com.xhs.dto.CommentVO">
+        <id property="id" column="id"/>
+        <result property="noteId" column="note_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="content" column="content"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="nickname" column="nickname"/>
+        <result property="avatar" column="avatar"/>
+    </resultMap>
+
+    <!-- 查询一级评论：parentId=0，正常状态，按时间升序 -->
+    <select id="selectFirstLevelByNoteId" resultMap="CommentVOResultMap">
+        select c.*, u.nickname, u.avatar
+        from comment c
+        left join user u on c.user_id = u.id
+        where c.note_id = #{noteId}
+          and c.parent_id = 0
+          and c.status = 0
+        order by c.create_time asc
+    </select>
+
+    <!-- 查询子回复：根据父评论ID，正常状态，按时间升序 -->
+    <select id="selectRepliesByParentId" resultMap="CommentVOResultMap">
+        select c.*, u.nickname, u.avatar
+        from comment c
+        left join user u on c.user_id = u.id
+        where c.parent_id = #{parentId}
+          and c.status = 0
+        order by c.create_time asc
+    </select>
+
 </mapper>
