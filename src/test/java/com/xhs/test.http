@@ -7,7 +7,7 @@ Content-Type: application/json
   "password": "123456"
 }
 
-### 2. 测试用户登录
+### 2. 测试用户登录（获取Token后，手动填入下方变量）
 POST http://localhost:8080/user/login
 Content-Type: application/json
 
@@ -26,3 +26,43 @@ Content-Type: image/jpeg
 
 < C:/Users/wuxin/Downloads/test.jpg
 --boundary--
+
+### =============================================
+### 4. 测试发布笔记（需要Token，替换下方token值）
+### =============================================
+POST http://localhost:8080/note/publish
+Content-Type: application/json
+token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIiwidXNlcm5hbWUiOiJ0ZXN0IiwiaWF0IjoxNzgwMjE0NDQ0LCJleHAiOjE3ODAzMDA4NDR9.VerbVQygGPSrMs_PadlSUp1Ouirfnryux1s3BaTOd_o
+
+{
+  "title": "我的第一篇小红书笔记",
+  "content": "今天天气真好，分享一组美图！",
+  "images": "http://localhost:8080/images/abc123.jpg,http://localhost:8080/images/def456.jpg"
+}
+
+### 5. 测试发布笔记（纯文字，无图片）
+POST http://localhost:8080/note/publish
+Content-Type: application/json
+token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIiwidXNlcm5hbWUiOiJ0ZXN0IiwiaWF0IjoxNzgwMjE0NDQ0LCJleHAiOjE3ODAzMDA4NDR9.VerbVQygGPSrMs_PadlSUp1Ouirfnryux1s3BaTOd_o
+
+{
+  "title": "深夜随笔",
+  "content": "今天读了一本好书，受益匪浅。推荐给大家！",
+  "images": ""
+}
+
+### =============================================
+### 6. 测试笔记分页列表（第1页，每页5条）
+### =============================================
+GET http://localhost:8080/note/list?page=1&size=5
+
+### 7. 测试笔记分页列表（默认参数：page=1, size=10）
+GET http://localhost:8080/note/list
+
+### =============================================
+### 8. 测试笔记详情（替换为实际笔记ID）
+### =============================================
+GET http://localhost:8080/note/detail/1
+
+### 9. 测试笔记详情（不存在的ID）
+GET http://localhost:8080/note/detail/999
