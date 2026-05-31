@@ -99,3 +99,19 @@ GET http://localhost:8080/comment/list/1
 ### 13. 测试逻辑删除评论（替换为实际评论ID）
 DELETE http://localhost:8080/comment/delete/1
 token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIiwidXNlcm5hbWUiOiJ0ZXN0IiwiaWF0IjoxNzgwMjE0NDQ0LCJleHAiOjE3ODAzMDA4NDR9.VerbVQygGPSrMs_PadlSUp1Ouirfnryux1s3BaTOd_o
+
+### =============================================
+### 第 7 阶段：点赞核心业务
+### =============================================
+
+### 14. 点赞笔记（第一次：插入记录 + 点赞数+1）
+POST http://localhost:8080/like/toggle/1
+token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIiwidXNlcm5hbWUiOiJ0ZXN0IiwiaWF0IjoxNzgwMjE0NDQ0LCJleHAiOjE3ODAzMDA4NDR9.VerbVQygGPSrMs_PadlSUp1Ouirfnryux1s3BaTOd_o
+
+### 15. 再次点赞同一笔记（第二次：取消点赞，删除记录 + 点赞数-1）
+POST http://localhost:8080/like/toggle/1
+token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIiwidXNlcm5hbWUiOiJ0ZXN0IiwiaWF0IjoxNzgwMjE0NDQ0LCJleHAiOjE3ODAzMDA4NDR9.VerbVQygGPSrMs_PadlSUp1Ouirfnryux1s3BaTOd_o
+
+### 16. 查询是否已点赞（当前用户对笔记1的点赞状态）
+GET http://localhost:8080/like/status/1
+token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIiwidXNlcm5hbWUiOiJ0ZXN0IiwiaWF0IjoxNzgwMjE0NDQ0LCJleHAiOjE3ODAzMDA4NDR9.VerbVQygGPSrMs_PadlSUp1Ouirfnryux1s3BaTOd_o
