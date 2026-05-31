@@ -54,9 +54,9 @@ com.xhs
     在 WebConfig 把拦截器加入拦截链，配置放行接口（登录、注册）。
 
 第 3 阶段：业务层基础架构
-9.Service 接口 + ServiceImpl 实现类
+9.Service 接口 + ServiceImpl 实现类     ✅
     四个实体对应：UserService、NoteService、CommentService、LikeService，先注入 Mapper。
-10.Controller 基础骨架
+10.Controller 基础骨架     ✅
     创建四个 Controller，绑定请求路径，注入 Service。
 
 第 4 阶段：用户模块（先做登录注册，所有功能依赖它）
