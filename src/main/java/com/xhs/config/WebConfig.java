@@ -1,12 +1,29 @@
 package com.xhs.config;
 
+import com.xhs.interceptor.LoginInterceptor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-
-//目前为空，后续会用来注册登录拦截器。
 @Configuration
+@RequiredArgsConstructor
 public class WebConfig implements WebMvcConfigurer {
 
-    // 后续注册拦截器会在这里加代码
+    // 注入登录拦截器
+    private final LoginInterceptor loginInterceptor;
+
+    /**
+     * 注册拦截器
+     */
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(loginInterceptor)
+                .addPathPatterns("/**")         // 拦截所有请求
+                .excludePathPatterns(           // 放行不需要登录的接口
+                        "/user/login",          // 登录接口
+                        "/user/register",       // 注册接口
+                        "/error"               // 系统错误接口
+                );
+    }
 }
