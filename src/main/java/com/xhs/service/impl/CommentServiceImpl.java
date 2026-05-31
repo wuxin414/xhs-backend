@@ -1,6 +1,8 @@
 package com.xhs.service.impl;
 
 import com.xhs.common.enums.CommentStatus;
+import com.xhs.common.enums.ResultCode;
+import com.xhs.common.exception.BusinessException;
 import com.xhs.dto.CommentCreateDTO;
 import com.xhs.dto.CommentVO;
 import com.xhs.entity.Comment;
@@ -9,6 +11,7 @@ import com.xhs.mapper.CommentMapper;
 import com.xhs.service.CommentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -25,6 +28,11 @@ public class CommentServiceImpl implements CommentService {
     @Override
     public void publish(CommentCreateDTO dto) {
         Long userId = LoginInterceptor.LOGIN_USER.get();
+
+        // 内容不能为空
+        if (!StringUtils.hasText(dto.getContent())) {
+            throw new BusinessException(ResultCode.PARAM_ERROR);
+        }
 
         Comment comment = new Comment();
         comment.setNoteId(dto.getNoteId());
@@ -43,6 +51,10 @@ public class CommentServiceImpl implements CommentService {
      */
     @Override
     public void delete(Long id) {
+        Comment comment = commentMapper.selectById(id);
+        if (comment == null) {
+            throw new BusinessException(ResultCode.COMMENT_NOT_EXIST);
+        }
         commentMapper.updateStatus(id, CommentStatus.DELETED.getCode());
     }
 

@@ -115,3 +115,53 @@ token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIiwidXNlcm5hbWUiOiJ0ZXN0IiwiaWF0IjoxNzgw
 ### 16. 查询是否已点赞（当前用户对笔记1的点赞状态）
 GET http://localhost:8080/like/status/1
 token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIiwidXNlcm5hbWUiOiJ0ZXN0IiwiaWF0IjoxNzgwMjE0NDQ0LCJleHAiOjE3ODAzMDA4NDR9.VerbVQygGPSrMs_PadlSUp1Ouirfnryux1s3BaTOd_o
+
+### =============================================
+### 第 8 阶段：异常兜底测试
+### =============================================
+
+### 17. 异常测试：发布笔记标题为空
+POST http://localhost:8080/note/publish
+Content-Type: application/json
+token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIiwidXNlcm5hbWUiOiJ0ZXN0IiwiaWF0IjoxNzgwMjE0NDQ0LCJleHAiOjE3ODAzMDA4NDR9.VerbVQygGPSrMs_PadlSUp1Ouirfnryux1s3BaTOd_o
+
+{
+  "title": "",
+  "content": "忘记写标题了"
+}
+
+### 18. 异常测试：查询不存在的笔记详情
+GET http://localhost:8080/note/detail/99999
+
+### 19. 异常测试：发布评论内容为空
+POST http://localhost:8080/comment/publish
+Content-Type: application/json
+token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIiwidXNlcm5hbWUiOiJ0ZXN0IiwiaWF0IjoxNzgwMjE0NDQ0LCJleHAiOjE3ODAzMDA4NDR9.VerbVQygGPSrMs_PadlSUp1Ouirfnryux1s3BaTOd_o
+
+{
+  "noteId": 1,
+  "content": "",
+  "parentId": 0
+}
+
+### 20. 异常测试：删除不存在的评论
+DELETE http://localhost:8080/comment/delete/99999
+token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIiwidXNlcm5hbWUiOiJ0ZXN0IiwiaWF0IjoxNzgwMjE0NDQ0LCJleHAiOjE3ODAzMDA4NDR9.VerbVQygGPSrMs_PadlSUp1Ouirfnryux1s3BaTOd_o
+
+### 21. 异常测试：未登录访问需要认证的接口
+POST http://localhost:8080/note/publish
+Content-Type: application/json
+
+{
+  "title": "无Token请求",
+  "content": "应该返回401"
+}
+
+### 22. 异常测试：重复点赞（唯一索引兜底）
+POST http://localhost:8080/like/toggle/1
+token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIiwidXNlcm5hbWUiOiJ0ZXN0IiwiaWF0IjoxNzgwMjE0NDQ0LCJleHAiOjE3ODAzMDA4NDR9.VerbVQygGPSrMs_PadlSUp1Ouirfnryux1s3BaTOd_o
+
+### =============================================
+### 全流程串联测试（按顺序执行）
+### =============================================
+### 1→2→4→6→8→10→11→12→14→15→16→17

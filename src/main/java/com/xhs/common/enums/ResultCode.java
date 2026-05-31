@@ -12,10 +12,20 @@ public enum ResultCode {
     SERVER_ERROR(500, "服务器异常"),
     FILE_UPLOAD_ERROR(501, "文件上传失败"),
 
-    // 业务异常
+    // 用户异常
     USERNAME_EXIST(1001, "用户名已存在"),
     USER_NOT_EXIST(1002, "用户不存在"),
-    PASSWORD_ERROR(1003, "密码错误");
+    PASSWORD_ERROR(1003, "密码错误"),
+
+    // 笔记异常
+    NOTE_NOT_EXIST(2001, "笔记不存在"),
+    NOTE_TITLE_EMPTY(2002, "笔记标题不能为空"),
+
+    // 评论异常
+    COMMENT_NOT_EXIST(3001, "评论不存在"),
+
+    // 点赞异常
+    LIKE_REPEAT(4001, "请勿重复点赞");
 
     private final Integer code;
     private final String message;

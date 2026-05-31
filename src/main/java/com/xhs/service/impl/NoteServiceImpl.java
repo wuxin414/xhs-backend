@@ -2,6 +2,8 @@ package com.xhs.service.impl;
 
 import com.xhs.common.PageResult;
 import com.xhs.common.enums.NoteStatus;
+import com.xhs.common.enums.ResultCode;
+import com.xhs.common.exception.BusinessException;
 import com.xhs.dto.NoteCreateDTO;
 import com.xhs.dto.NoteDetailVO;
 import com.xhs.entity.Note;
@@ -12,6 +14,7 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -28,6 +31,11 @@ public class NoteServiceImpl implements NoteService {
     @Override
     public void publish(NoteCreateDTO dto) {
         Long userId = LoginInterceptor.LOGIN_USER.get();
+
+        // 标题不能为空
+        if (!StringUtils.hasText(dto.getTitle())) {
+            throw new BusinessException(ResultCode.NOTE_TITLE_EMPTY);
+        }
 
         Note note = new Note();
         note.setUserId(userId);
@@ -58,6 +66,10 @@ public class NoteServiceImpl implements NoteService {
      */
     @Override
     public NoteDetailVO detail(Long id) {
-        return noteMapper.selectDetailById(id);
+        NoteDetailVO vo = noteMapper.selectDetailById(id);
+        if (vo == null) {
+            throw new BusinessException(ResultCode.NOTE_NOT_EXIST);
+        }
+        return vo;
     }
 }
