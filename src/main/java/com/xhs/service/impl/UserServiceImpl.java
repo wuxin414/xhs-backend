@@ -13,6 +13,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
@@ -32,10 +34,13 @@ public class UserServiceImpl implements UserService {
             throw new BusinessException(ResultCode.USERNAME_EXIST);
         }
 
-        // 2. 密码加密
+        // 2. 构建用户实体
         User user = new User();
         user.setUsername(dto.getUsername());
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        user.setNickname(dto.getUsername()); // 默认昵称为用户名
+        user.setCreateTime(LocalDateTime.now());
+        user.setUpdateTime(LocalDateTime.now());
 
         // 3. 插入数据库
         userMapper.insert(user);

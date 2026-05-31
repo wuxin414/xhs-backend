@@ -25,7 +25,10 @@ public class FileServiceImpl implements FileService {
 
         // 2. 生成唯一文件名
         String originalFilename = file.getOriginalFilename();
-        String suffix = originalFilename.substring(originalFilename.lastIndexOf("."));
+        String suffix = "";
+        if (originalFilename != null && originalFilename.lastIndexOf(".") > 0) {
+            suffix = originalFilename.substring(originalFilename.lastIndexOf("."));
+        }
         String fileName = UUID.randomUUID() + suffix;
 
         // 3. 创建目录

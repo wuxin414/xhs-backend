@@ -24,8 +24,10 @@
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        insert into user(username,password,nickname,avatar,create_time,update_time)
-        values(#{username},#{password},#{nickname},#{avatar},#{createTime},#{updateTime})
+        insert into user(username, password, nickname, avatar, create_time, update_time)
+        values(#{username}, #{password}, #{nickname}, #{avatar},
+               COALESCE(#{createTime}, NOW()),
+               COALESCE(#{updateTime}, NOW()))
     </insert>
 
     <update id="update">

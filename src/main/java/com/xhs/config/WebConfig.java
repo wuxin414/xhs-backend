@@ -26,7 +26,7 @@ public class WebConfig implements WebMvcConfigurer {
                         "/user/register",       // 注册接口
                         "/error",               // 系统错误接口
                         "/images/**",    // 放行图片
-                        "/file/upload"   // 放行上传接口
+                        "/file/**"   // 放行上传接口
                 );
     }
 

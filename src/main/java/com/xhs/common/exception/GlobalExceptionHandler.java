@@ -24,6 +24,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(Exception.class)
     public Result<Void> handleException(Exception e) {
+        e.printStackTrace();
         log.error("系统异常", e);
         return Result.error(ResultCode.SERVER_ERROR);
     }
