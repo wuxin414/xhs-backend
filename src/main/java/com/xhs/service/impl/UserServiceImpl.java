@@ -1,8 +1,16 @@
 package com.xhs.service.impl;
 
+import com.xhs.common.enums.ResultCode;
+import com.xhs.common.exception.BusinessException;
+import com.xhs.dto.UserLoginDTO;
+import com.xhs.dto.UserRegisterDTO;
+import com.xhs.entity.User;
+import com.xhs.interceptor.LoginInterceptor;
 import com.xhs.mapper.UserMapper;
 import com.xhs.service.UserService;
+import com.xhs.common.util.JwtUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -10,4 +18,55 @@ import org.springframework.stereotype.Service;
 public class UserServiceImpl implements UserService {
 
     private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtUtil jwtUtil;
+
+    /**
+     * 注册：密码加密 + 账号唯一校验
+     */
+    @Override
+    public void register(UserRegisterDTO dto) {
+        // 1. 检查用户名是否已存在
+        User exist = userMapper.selectByUsername(dto.getUsername());
+        if (exist != null) {
+            throw new BusinessException(ResultCode.USERNAME_EXIST);
+        }
+
+        // 2. 密码加密
+        User user = new User();
+        user.setUsername(dto.getUsername());
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
+
+        // 3. 插入数据库
+        userMapper.insert(user);
+    }
+
+    /**
+     * 登录：校验账号密码 + 生成Token
+     */
+    @Override
+    public String login(UserLoginDTO dto) {
+        // 1. 查询用户
+        User user = userMapper.selectByUsername(dto.getUsername());
+        if (user == null) {
+            throw new BusinessException(ResultCode.USER_NOT_EXIST);
+        }
+
+        // 2. 校验密码
+        if (!passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
+            throw new BusinessException(ResultCode.PASSWORD_ERROR);
+        }
+
+        // 3. 生成 JWT Token
+        return jwtUtil.generateToken(user.getId(), user.getUsername());
+    }
+
+    /**
+     * 获取当前登录用户信息
+     */
+    @Override
+    public User getCurrentUser() {
+        Long userId = LoginInterceptor.LOGIN_USER.get();
+        return userMapper.selectById(userId);
+    }
 }

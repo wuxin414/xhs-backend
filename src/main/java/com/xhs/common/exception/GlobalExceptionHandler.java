@@ -10,15 +10,21 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(RuntimeException.class)
-    public Result<Void> handleRuntimeException(RuntimeException e) {
-        log.error("业务异常：", e);
-        return Result.error(ResultCode.SERVER_ERROR);
+    /**
+     * 处理业务异常
+     */
+    @ExceptionHandler(BusinessException.class)
+    public Result<Void> handleBusinessException(BusinessException e) {
+        log.error("业务异常：{}", e.getResultCode().getMessage());
+        return Result.error(e.getResultCode());
     }
 
+    /**
+     * 处理系统异常
+     */
     @ExceptionHandler(Exception.class)
     public Result<Void> handleException(Exception e) {
-        log.error("系统异常：", e);
+        log.error("系统异常", e);
         return Result.error(ResultCode.SERVER_ERROR);
     }
 }
