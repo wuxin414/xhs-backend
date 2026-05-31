@@ -9,23 +9,23 @@ chore：构建 / 依赖 / 配置文件改动
 
 =====项目总框架=====
 com.xhs
-├── config        # 配置类包
-│   ├── CorsConfig       跨域配置
-│   ├── JwtConfig        JWT密钥配置
-│   ├── PasswordEncoder  BCrypt密码加密
-│   └── WebConfig        拦截器、跨域统一配置
-├── entity        # 数据库实体（user、note、comment、like 实体类）
-├── mapper        # Mapper接口 操作数据库
-├── service       # 业务层接口
-│   └── impl      # 业务层实现类
-├── controller    # 接口层 写登录/注册/笔记/点赞接口
-├── interceptor   # 登录Token拦截器
-└── common        # 公共模块（核心！）
-    ├── enums     # 枚举 NoteStatus、CommentStatus、ResultCode
-    ├── exception # 全局异常处理
-    ├── util      # 工具类 JwtUtil、DateUtil
-    ├── Result    # 统一返回对象 Result<T>
-    └── PageResult # 统一分页返回对象
+├── config                     # 配置类包
+│   ├── CorsConfig             # 跨域配置
+│   ├── JwtConfig              # JWT密钥配置
+│   ├── PasswordEncoderConfig  # BCrypt密码加密
+│   └── WebConfig              # 拦截器、跨域统一配置
+├── entity                     # 数据库实体（user、note、comment、like 实体类）
+├── mapper                     # Mapper接口 操作数据库
+├── service                    # 业务层接口
+│   └── impl                   # 业务层实现类
+├── controller                 # 接口层 写登录/注册/笔记/点赞接口
+├── interceptor                # 登录Token拦截器
+└── common                     # 公共模块（核心！）
+    ├── enums                  # 枚举 NoteStatus、CommentStatus、ResultCode
+    ├── exception              # 全局异常处理
+    ├── util                   # 工具类 JwtUtil、DateUtil
+    ├── Result                 # 统一返回对象 Result<T>
+    └── PageResult             # 统一分页返回对象
 
 
 =====开发任务=====
@@ -40,17 +40,17 @@ com.xhs
     全局异常处理器 GlobalExceptionHandler
 4.创建枚举类     ✅
     按 PDF 要求：NoteStatus、CommentStatus、ResultCode 状态枚举（替代魔法值）。
-5.配置类编写
+5.配置类编写     ✅
     跨域配置 CorsConfig
     密码加密 PasswordEncoder（BCrypt）
     Web 全局配置 WebConfig
 
 第 2 阶段：工具 & 认证基础
-6.工具类开发
+6.工具类开发     ✅
     JwtUtil（生成 / 解析 Token）、日期工具类。
-7.登录拦截器
+7.登录拦截器     ✅
     编写 LoginInterceptor，校验请求头 Token，未登录拦截。
-8.拦截器注册
+8.拦截器注册     ✅
     在 WebConfig 把拦截器加入拦截链，配置放行接口（登录、注册）。
 
 第 3 阶段：业务层基础架构
