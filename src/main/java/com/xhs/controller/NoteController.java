@@ -29,9 +29,9 @@ public class NoteController {
      * 笔记分页列表（瀑布流）
      */
     @GetMapping("/list")
-    public Result<PageResult<Note>> list(@RequestParam(defaultValue = "1") int page,
-                                          @RequestParam(defaultValue = "10") int size) {
-        PageResult<Note> pageResult = noteService.pageList(page, size);
+    public Result<PageResult<NoteDetailVO>> list(@RequestParam(defaultValue = "1") int page,
+                                                  @RequestParam(defaultValue = "10") int size) {
+        PageResult<NoteDetailVO> pageResult = noteService.pageList(page, size);
         return Result.success(pageResult);
     }
 

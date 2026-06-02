@@ -22,8 +22,8 @@ public interface NoteMapper {
     // 逻辑删除/状态修改
     int updateStatus(Long id, Integer status);
 
-    // 分页查询笔记列表（仅正常状态，按时间倒序）
-    List<Note> selectList();
+    // 分页查询笔记列表（仅正常状态，按时间倒序，关联用户昵称头像）
+    List<NoteDetailVO> selectList();
 
     // 根据笔记ID查询详情（关联用户昵称、头像）
     NoteDetailVO selectDetailById(Long id);

@@ -13,9 +13,9 @@ public interface NoteService {
     void publish(NoteCreateDTO dto);
 
     /**
-     * 笔记分页列表（瀑布流）
+     * 笔记分页列表（瀑布流，含发布者昵称头像）
      */
-    PageResult<Note> pageList(int page, int size);
+    PageResult<NoteDetailVO> pageList(int page, int size);
 
     /**
      * 笔记详情：根据ID查询笔记详情、关联发布人昵称头像

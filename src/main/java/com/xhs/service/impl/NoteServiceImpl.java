@@ -54,10 +54,10 @@ public class NoteServiceImpl implements NoteService {
      * 笔记分页列表（瀑布流）
      */
     @Override
-    public PageResult<Note> pageList(int page, int size) {
+    public PageResult<NoteDetailVO> pageList(int page, int size) {
         PageHelper.startPage(page, size);
-        List<Note> list = noteMapper.selectList();
-        PageInfo<Note> pageInfo = new PageInfo<>(list);
+        List<NoteDetailVO> list = noteMapper.selectList();
+        PageInfo<NoteDetailVO> pageInfo = new PageInfo<>(list);
         return PageResult.build(pageInfo.getTotal(), pageInfo.getList());
     }
 
