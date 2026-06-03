@@ -63,3 +63,25 @@ CREATE TABLE IF NOT EXISTS favorite (
     INDEX idx_user_id (user_id),
     INDEX idx_note_id (note_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='笔记收藏表';
+
+-- 7. 创建私信消息表
+CREATE TABLE IF NOT EXISTS message (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    sender_id BIGINT NOT NULL COMMENT '发送者用户ID',
+    receiver_id BIGINT NOT NULL COMMENT '接收者用户ID',
+    content TEXT NOT NULL COMMENT '消息内容',
+    is_read INT DEFAULT 0 COMMENT '是否已读: 0=未读, 1=已读',
+    status INT DEFAULT 0 COMMENT '状态: 0=正常, 1=已撤回',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_sender_receiver (sender_id, receiver_id),
+    INDEX idx_receiver_sender (receiver_id, sender_id),
+    INDEX idx_receiver_read (receiver_id, is_read)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='私信消息表';
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL COMMENT '收藏者用户ID',
+    note_id BIGINT NOT NULL COMMENT '被收藏的笔记ID',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_user_note (user_id, note_id),
+    INDEX idx_user_id (user_id),
+    INDEX idx_note_id (note_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='笔记收藏表';

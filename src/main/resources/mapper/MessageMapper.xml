@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.xhs.mapper.MessageMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into message(sender_id, receiver_id, content, is_read, status, create_time)
+        values(#{senderId}, #{receiverId}, #{content}, #{isRead}, #{status}, #{createTime})
+    </insert>
+
+    <!-- 两个用户之间的聊天记录（按时间正序） -->
+    <select id="selectMessages" resultType="com.xhs.dto.MessageDTO">
+        SELECT
+            m.id,
+            m.sender_id AS senderId,
+            m.receiver_id AS receiverId,
+            m.content,
+            m.is_read AS isRead,
+            m.status,
+            m.create_time AS createTimeRaw,
+            u.nickname AS senderNickname,
+            u.avatar AS senderAvatar
+        FROM message m
+        INNER JOIN user u ON u.id = m.sender_id
+        WHERE ((m.sender_id = #{userId1} AND m.receiver_id = #{userId2})
+            OR (m.sender_id = #{userId2} AND m.receiver_id = #{userId1}))
+          AND m.status = 0
+        ORDER BY m.create_time ASC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <!-- 标记未读消息为已读 -->
+    <update id="markAsRead">
+        update message set is_read = 1
+        where sender_id = #{senderId} and receiver_id = #{receiverId} and is_read = 0
+    </update>
+
+    <!-- 获取会话列表：按最后消息时间倒序 -->
+    <select id="selectSessions" resultType="com.xhs.dto.ChatSessionDTO">
+        SELECT
+            partner.id AS userId,
+            partner.nickname,
+            partner.avatar,
+            m.content AS lastMessage,
+            last_msg.last_time AS lastTime,
+            COALESCE(unread.cnt, 0) AS unreadCount
+        FROM (
+            -- 找出所有与我有过对话的用户ID及最后消息时间
+            SELECT
+                CASE WHEN sender_id = #{userId} THEN receiver_id ELSE sender_id END AS partner_id,
+                MAX(id) AS last_msg_id,
+                MAX(create_time) AS last_time
+            FROM message
+            WHERE (sender_id = #{userId} OR receiver_id = #{userId})
+              AND status = 0
+            GROUP BY partner_id
+        ) last_msg
+        INNER JOIN user partner ON partner.id = last_msg.partner_id
+        INNER JOIN message m ON m.id = last_msg.last_msg_id
+        LEFT JOIN (
+            -- 未读消息计数
+            SELECT sender_id AS partner_id, COUNT(1) AS cnt
+            FROM message
+            WHERE receiver_id = #{userId} AND is_read = 0 AND status = 0
+            GROUP BY sender_id
+        ) unread ON unread.partner_id = last_msg.partner_id
+        ORDER BY last_msg.last_time DESC
+    </select>
+
+    <!-- 某会话的未读数 -->
+    <select id="countUnread" resultType="int">
+        select count(1) from message
+        where sender_id = #{partnerId} and receiver_id = #{userId} and is_read = 0 and status = 0
+    </select>
+
+</mapper>
