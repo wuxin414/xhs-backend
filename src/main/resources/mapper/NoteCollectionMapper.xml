@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.xhs.mapper.NoteCollectionMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into note_collection(note_id, collection_id, create_time)
+        values(#{noteId}, #{collectionId}, #{createTime})
+    </insert>
+
+    <delete id="delete">
+        delete from note_collection where note_id=#{noteId} and collection_id=#{collectionId}
+    </delete>
+
+    <delete id="deleteByNoteId">
+        delete from note_collection where note_id=#{noteId}
+    </delete>
+
+    <delete id="deleteByCollectionId">
+        delete from note_collection where collection_id=#{collectionId}
+    </delete>
+
+    <select id="selectCollectionIdsByNoteId" resultType="long">
+        select collection_id from note_collection where note_id=#{noteId}
+    </select>
+
+    <select id="selectCollectionNamesByNoteId" resultType="string">
+        select GROUP_CONCAT(c.name SEPARATOR ',')
+        from note_collection nc
+        left join collection c on nc.collection_id = c.id
+        where nc.note_id = #{noteId} and c.status = 0
+    </select>
+
+    <select id="exists" resultType="int">
+        select count(1) from note_collection where note_id=#{noteId} and collection_id=#{collectionId}
+    </select>
+
+</mapper>

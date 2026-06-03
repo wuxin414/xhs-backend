@@ -13,6 +13,7 @@
         <result property="images" column="images"/>
         <result property="likeCount" column="like_count"/>
         <result property="status" column="status"/>
+        <result property="visibility" column="visibility"/>
         <result property="createTime" column="create_time"/>
         <result property="updateTime" column="update_time"/>
     </resultMap>
@@ -22,8 +23,8 @@
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        insert into note(user_id,title,content,images,like_count,status,create_time,update_time)
-        values(#{userId},#{title},#{content},#{images},#{likeCount},#{status},#{createTime},#{updateTime})
+        insert into note(user_id,title,content,images,like_count,status,visibility,create_time,update_time)
+        values(#{userId},#{title},#{content},#{images},#{likeCount},#{status},#{visibility},#{createTime},#{updateTime})
     </insert>
 
     <update id="update">
@@ -40,11 +41,15 @@
         update note set status = #{status}, update_time = now() where id = #{id}
     </update>
 
+    <update id="updateVisibility">
+        update note set visibility = #{visibility}, update_time = now() where id = #{id}
+    </update>
+
     <select id="selectList" resultMap="NoteDetailResultMap">
         select n.*, u.nickname, u.avatar
         from note n
         left join user u on n.user_id = u.id
-        where n.status = 0
+        where n.status = 0 and n.visibility = 0
         order by n.create_time desc
     </select>
 
@@ -57,6 +62,7 @@
         <result property="images" column="images"/>
         <result property="likeCount" column="like_count"/>
         <result property="status" column="status"/>
+        <result property="visibility" column="visibility"/>
         <result property="createTime" column="create_time"/>
         <result property="updateTime" column="update_time"/>
         <result property="nickname" column="nickname"/>
@@ -70,12 +76,12 @@
         where n.id = #{id}
     </select>
 
-    <!-- 搜索笔记：根据标题或内容模糊匹配，仅正常状态 -->
+    <!-- 搜索笔记：根据标题或内容模糊匹配，仅正常状态+公开 -->
     <select id="searchByKeyword" resultMap="NoteDetailResultMap">
         select n.*, u.nickname, u.avatar
         from note n
         left join user u on n.user_id = u.id
-        where n.status = 0
+        where n.status = 0 and n.visibility = 0
           and (n.title like concat('%', #{keyword}, '%')
             or n.content like concat('%', #{keyword}, '%'))
         order by n.create_time desc
@@ -84,6 +90,40 @@
     <!-- 汇总指定用户所有笔记的点赞总数 -->
     <select id="sumLikeCountByUserId" resultType="int">
         select COALESCE(SUM(like_count), 0) from note where user_id = #{userId} and status = 0
+    </select>
+
+    <!-- 查询指定用户的笔记列表（含可见性，按时间倒序） -->
+    <select id="selectByUserId" resultMap="NoteDetailResultMap">
+        select n.*, u.nickname, u.avatar
+        from note n
+        left join user u on n.user_id = u.id
+        where n.user_id = #{userId} and n.status = 0
+        order by n.create_time desc
+    </select>
+
+    <!-- 查询指定用户的笔记列表（按可见性筛选） -->
+    <select id="selectByUserIdAndVisibility" resultMap="NoteDetailResultMap">
+        select n.*, u.nickname, u.avatar
+        from note n
+        left join user u on n.user_id = u.id
+        where n.user_id = #{userId} and n.status = 0 and n.visibility = #{visibility}
+        order by n.create_time desc
+    </select>
+
+    <!-- 查询指定合集下的笔记列表 -->
+    <select id="selectByCollectionId" resultMap="NoteDetailResultMap">
+        select n.*, u.nickname, u.avatar
+        from note n
+        inner join note_collection nc on n.id = nc.note_id
+        left join user u on n.user_id = u.id
+        where nc.collection_id = #{collectionId} and n.status = 0
+        order by n.create_time desc
+    </select>
+
+    <!-- 统计指定用户某可见性的笔记数量 -->
+    <select id="countByUserIdAndVisibility" resultType="int">
+        select count(1) from note
+        where user_id = #{userId} and status = 0 and visibility = #{visibility}
     </select>
 
 </mapper>

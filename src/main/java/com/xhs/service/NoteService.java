@@ -3,7 +3,6 @@ package com.xhs.service;
 import com.xhs.common.PageResult;
 import com.xhs.dto.NoteCreateDTO;
 import com.xhs.dto.NoteDetailVO;
-import com.xhs.entity.Note;
 
 public interface NoteService {
 
@@ -26,4 +25,24 @@ public interface NoteService {
      * 搜索笔记：根据关键词模糊匹配标题和内容，分页返回
      */
     PageResult<NoteDetailVO> search(String keyword, int page, int size);
+
+    /**
+     * 获取当前用户的笔记列表（支持按可见性筛选：-1=全部, 0=公开, 1=私密）
+     */
+    PageResult<NoteDetailVO> myNotes(int page, int size, Integer visibility);
+
+    /**
+     * 按合集ID获取当前用户的笔记列表
+     */
+    PageResult<NoteDetailVO> myNotesByCollection(int page, int size, Long collectionId);
+
+    /**
+     * 设置笔记可见性（公开/私密）
+     */
+    void setVisibility(Long noteId, Integer visibility);
+
+    /**
+     * 获取当前用户的笔记统计（公开数、私密数、合集数）
+     */
+    int[] getMyNoteStats();
 }

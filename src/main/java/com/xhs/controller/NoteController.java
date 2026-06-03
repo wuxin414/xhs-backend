@@ -4,10 +4,11 @@ import com.xhs.common.PageResult;
 import com.xhs.common.Result;
 import com.xhs.dto.NoteCreateDTO;
 import com.xhs.dto.NoteDetailVO;
-import com.xhs.entity.Note;
 import com.xhs.service.NoteService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/note")
@@ -53,5 +54,45 @@ public class NoteController {
                                                     @RequestParam(defaultValue = "10") int size) {
         PageResult<NoteDetailVO> pageResult = noteService.search(keyword, page, size);
         return Result.success(pageResult);
+    }
+
+    /**
+     * 获取当前用户的笔记列表（支持按可见性筛选：-1=全部, 0=公开, 1=私密）
+     */
+    @GetMapping("/my-list")
+    public Result<PageResult<NoteDetailVO>> myList(@RequestParam(defaultValue = "1") int page,
+                                                    @RequestParam(defaultValue = "10") int size,
+                                                    @RequestParam(required = false) Integer visibility) {
+        PageResult<NoteDetailVO> pageResult = noteService.myNotes(page, size, visibility);
+        return Result.success(pageResult);
+    }
+
+    /**
+     * 按合集ID获取笔记列表
+     */
+    @GetMapping("/my-list-by-collection")
+    public Result<PageResult<NoteDetailVO>> myListByCollection(@RequestParam(defaultValue = "1") int page,
+                                                                @RequestParam(defaultValue = "10") int size,
+                                                                @RequestParam Long collectionId) {
+        PageResult<NoteDetailVO> pageResult = noteService.myNotesByCollection(page, size, collectionId);
+        return Result.success(pageResult);
+    }
+
+    /**
+     * 设置笔记可见性（公开/私密）
+     */
+    @PutMapping("/visibility/{id}")
+    public Result<Void> setVisibility(@PathVariable Long id, @RequestBody Map<String, Integer> body) {
+        noteService.setVisibility(id, body.get("visibility"));
+        return Result.success();
+    }
+
+    /**
+     * 获取当前用户的笔记统计（公开数、私密数、合集数）
+     */
+    @GetMapping("/my-stats")
+    public Result<Map<String, Integer>> myStats() {
+        int[] stats = noteService.getMyNoteStats();
+        return Result.success(Map.of("publicCount", stats[0], "privateCount", stats[1], "collectionCount", stats[2]));
     }
 }

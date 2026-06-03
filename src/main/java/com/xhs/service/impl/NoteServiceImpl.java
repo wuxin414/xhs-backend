@@ -8,7 +8,9 @@ import com.xhs.dto.NoteCreateDTO;
 import com.xhs.dto.NoteDetailVO;
 import com.xhs.entity.Note;
 import com.xhs.interceptor.LoginInterceptor;
+import com.xhs.mapper.CollectionMapper;
 import com.xhs.mapper.NoteMapper;
+import com.xhs.mapper.NoteCollectionMapper;
 import com.xhs.service.NoteService;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
@@ -24,6 +26,8 @@ import java.util.List;
 public class NoteServiceImpl implements NoteService {
 
     private final NoteMapper noteMapper;
+    private final NoteCollectionMapper noteCollectionMapper;
+    private final CollectionMapper collectionMapper;
 
     /**
      * 发布笔记
@@ -44,6 +48,7 @@ public class NoteServiceImpl implements NoteService {
         note.setImages(dto.getImages());
         note.setLikeCount(0);
         note.setStatus(NoteStatus.NORMAL.getCode());
+        note.setVisibility(0);  // 默认公开
         note.setCreateTime(LocalDateTime.now());
         note.setUpdateTime(LocalDateTime.now());
 
@@ -85,5 +90,71 @@ public class NoteServiceImpl implements NoteService {
         List<NoteDetailVO> list = noteMapper.searchByKeyword(keyword.trim());
         PageInfo<NoteDetailVO> pageInfo = new PageInfo<>(list);
         return PageResult.build(pageInfo.getTotal(), pageInfo.getList());
+    }
+
+    /**
+     * 获取当前用户的笔记列表（支持按可见性筛选：-1=全部, 0=公开, 1=私密）
+     */
+    @Override
+    public PageResult<NoteDetailVO> myNotes(int page, int size, Integer visibility) {
+        Long userId = LoginInterceptor.LOGIN_USER.get();
+        PageHelper.startPage(page, size);
+        List<NoteDetailVO> list;
+        if (visibility == null || visibility == -1) {
+            list = noteMapper.selectByUserId(userId);
+        } else {
+            list = noteMapper.selectByUserIdAndVisibility(userId, visibility);
+        }
+        // 填充合集名称
+        for (NoteDetailVO vo : list) {
+            vo.setCollectionNames(noteCollectionMapper.selectCollectionNamesByNoteId(vo.getId()));
+        }
+        PageInfo<NoteDetailVO> pageInfo = new PageInfo<>(list);
+        return PageResult.build(pageInfo.getTotal(), pageInfo.getList());
+    }
+
+    /**
+     * 按合集ID获取当前用户的笔记列表
+     */
+    @Override
+    public PageResult<NoteDetailVO> myNotesByCollection(int page, int size, Long collectionId) {
+        PageHelper.startPage(page, size);
+        List<NoteDetailVO> list = noteMapper.selectByCollectionId(collectionId);
+        for (NoteDetailVO vo : list) {
+            vo.setCollectionNames(noteCollectionMapper.selectCollectionNamesByNoteId(vo.getId()));
+        }
+        PageInfo<NoteDetailVO> pageInfo = new PageInfo<>(list);
+        return PageResult.build(pageInfo.getTotal(), pageInfo.getList());
+    }
+
+    /**
+     * 设置笔记可见性（公开/私密）
+     */
+    @Override
+    public void setVisibility(Long noteId, Integer visibility) {
+        Long userId = LoginInterceptor.LOGIN_USER.get();
+        Note note = noteMapper.selectById(noteId);
+        if (note == null) {
+            throw new BusinessException(ResultCode.NOTE_NOT_EXIST);
+        }
+        if (!note.getUserId().equals(userId)) {
+            throw new BusinessException(ResultCode.FORBIDDEN);
+        }
+        if (visibility != 0 && visibility != 1) {
+            throw new BusinessException(ResultCode.PARAM_ERROR);
+        }
+        noteMapper.updateVisibility(noteId, visibility);
+    }
+
+    /**
+     * 获取当前用户的笔记统计（公开数、私密数、合集数）
+     */
+    @Override
+    public int[] getMyNoteStats() {
+        Long userId = LoginInterceptor.LOGIN_USER.get();
+        int publicCount = noteMapper.countByUserIdAndVisibility(userId, 0);
+        int privateCount = noteMapper.countByUserIdAndVisibility(userId, 1);
+        int collectionCount = collectionMapper.selectByUserId(userId).size();
+        return new int[]{publicCount, privateCount, collectionCount};
     }
 }

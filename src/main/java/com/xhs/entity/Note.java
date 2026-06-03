@@ -11,7 +11,8 @@ public class Note {
     private String content;
     private String images;
     private Integer likeCount;
-    private Integer status;
+    private Integer status;       // 0=正常, 1=已删除
+    private Integer visibility;   // 0=公开, 1=私密
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
 }
