@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.xhs.mapper.NotificationMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO notification(type, sender_id, receiver_id, target_id, content, is_read, create_time)
+        VALUES(#{type}, #{senderId}, #{receiverId}, #{targetId}, #{content}, #{isRead}, #{createTime})
+    </insert>
+
+    <select id="selectByType" resultType="com.xhs.dto.NotificationDTO">
+        SELECT
+            n.id, n.type, n.sender_id AS senderId,
+            u.nickname AS senderNickname, u.avatar AS senderAvatar,
+            n.target_id AS targetId, n.content,
+            n.is_read AS isRead, n.create_time AS createTime
+        FROM notification n
+        INNER JOIN user u ON u.id = n.sender_id
+        WHERE n.receiver_id = #{receiverId} AND n.type = #{type}
+        ORDER BY n.create_time DESC
+    </select>
+
+    <select id="selectAll" resultType="com.xhs.dto.NotificationDTO">
+        SELECT
+            n.id, n.type, n.sender_id AS senderId,
+            u.nickname AS senderNickname, u.avatar AS senderAvatar,
+            n.target_id AS targetId, n.content,
+            n.is_read AS isRead, n.create_time AS createTime
+        FROM notification n
+        INNER JOIN user u ON u.id = n.sender_id
+        WHERE n.receiver_id = #{receiverId}
+        ORDER BY n.create_time DESC
+    </select>
+
+    <select id="countUnreadByType" resultType="int">
+        SELECT COUNT(1) FROM notification
+        WHERE receiver_id = #{receiverId} AND type = #{type} AND is_read = 0
+    </select>
+
+    <update id="markReadByType">
+        UPDATE notification SET is_read = 1
+        WHERE receiver_id = #{receiverId} AND type = #{type} AND is_read = 0
+    </update>
+
+    <update id="markAllRead">
+        UPDATE notification SET is_read = 1
+        WHERE receiver_id = #{receiverId} AND is_read = 0
+    </update>
+
+    <select id="existsByTypeSenderReceiver" resultType="int">
+        SELECT COUNT(1) FROM notification
+        WHERE type = #{type}
+          AND sender_id = #{senderId}
+          AND receiver_id = #{receiverId}
+          AND (target_id = #{targetId} OR (target_id IS NULL AND #{targetId} IS NULL))
+          AND is_read = 0
+    </select>
+
+</mapper>

@@ -77,11 +77,18 @@ CREATE TABLE IF NOT EXISTS message (
     INDEX idx_receiver_sender (receiver_id, sender_id),
     INDEX idx_receiver_read (receiver_id, is_read)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='私信消息表';
+
+-- 8. 创建通知表（点赞/收藏/关注/评论等互动通知）
+CREATE TABLE IF NOT EXISTS notification (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    user_id BIGINT NOT NULL COMMENT '收藏者用户ID',
-    note_id BIGINT NOT NULL COMMENT '被收藏的笔记ID',
+    type INT NOT NULL COMMENT '通知类型: 1=赞和收藏, 2=新增关注, 3=评论和@',
+    sender_id BIGINT NOT NULL COMMENT '触发通知的用户ID',
+    receiver_id BIGINT NOT NULL COMMENT '接收通知的用户ID',
+    target_id BIGINT COMMENT '关联目标ID（笔记ID或评论ID）',
+    content VARCHAR(200) DEFAULT '' COMMENT '通知摘要文字',
+    is_read INT DEFAULT 0 COMMENT '是否已读: 0=未读, 1=已读',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE KEY uk_user_note (user_id, note_id),
-    INDEX idx_user_id (user_id),
-    INDEX idx_note_id (note_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='笔记收藏表';
+    INDEX idx_receiver_type (receiver_id, type),
+    INDEX idx_receiver_read (receiver_id, is_read),
+    INDEX idx_type_sender_receiver (type, sender_id, receiver_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='互动通知表';

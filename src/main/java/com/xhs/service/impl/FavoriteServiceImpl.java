@@ -5,11 +5,13 @@ import com.xhs.common.enums.ResultCode;
 import com.xhs.common.exception.BusinessException;
 import com.xhs.dto.NoteDetailVO;
 import com.xhs.entity.Favorite;
+import com.xhs.entity.Note;
 import com.xhs.interceptor.LoginInterceptor;
 import com.xhs.mapper.FavoriteMapper;
 import com.xhs.mapper.NoteMapper;
 import com.xhs.mapper.NoteCollectionMapper;
 import com.xhs.service.FavoriteService;
+import com.xhs.service.NotificationService;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +28,7 @@ public class FavoriteServiceImpl implements FavoriteService {
     private final FavoriteMapper favoriteMapper;
     private final NoteMapper noteMapper;
     private final NoteCollectionMapper noteCollectionMapper;
+    private final NotificationService notificationService;
 
     /**
      * 收藏/取消收藏（toggle）
@@ -52,6 +55,13 @@ public class FavoriteServiceImpl implements FavoriteService {
             favorite.setNoteId(noteId);
             favorite.setCreateTime(LocalDateTime.now());
             favoriteMapper.insert(favorite);
+
+            // 通知笔记作者：有人收藏了你的笔记
+            Note note = noteMapper.selectById(noteId);
+            if (note != null && !note.getUserId().equals(userId)) {
+                notificationService.createNotification(1, userId, note.getUserId(), noteId,
+                        "收藏了你的笔记");
+            }
             return true;
         }
     }

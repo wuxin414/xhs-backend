@@ -6,9 +6,12 @@ import com.xhs.common.exception.BusinessException;
 import com.xhs.dto.CommentCreateDTO;
 import com.xhs.dto.CommentVO;
 import com.xhs.entity.Comment;
+import com.xhs.entity.Note;
 import com.xhs.interceptor.LoginInterceptor;
 import com.xhs.mapper.CommentMapper;
+import com.xhs.mapper.NoteMapper;
 import com.xhs.service.CommentService;
+import com.xhs.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -21,6 +24,8 @@ import java.util.List;
 public class CommentServiceImpl implements CommentService {
 
     private final CommentMapper commentMapper;
+    private final NoteMapper noteMapper;
+    private final NotificationService notificationService;
 
     /**
      * 发布评论：支持一级评论(parentId=0) 和 子回复(parentId=父评论ID)
@@ -44,6 +49,28 @@ public class CommentServiceImpl implements CommentService {
         comment.setUpdateTime(LocalDateTime.now());
 
         commentMapper.insert(comment);
+
+        // 通知笔记作者：有人评论了你的笔记
+        Note note = noteMapper.selectById(dto.getNoteId());
+        if (note != null && !note.getUserId().equals(userId)) {
+            String notifyContent = "评论了你的笔记";
+            if (dto.getParentId() != null && dto.getParentId() > 0) {
+                // 是回复子评论，通知被回复者
+                Comment parentComment = commentMapper.selectById(dto.getParentId());
+                if (parentComment != null && !parentComment.getUserId().equals(userId)) {
+                    notificationService.createNotification(3, userId, parentComment.getUserId(),
+                            dto.getNoteId(), "回复了你的评论");
+                }
+                // 同时也通知笔记作者（如果不是同一人）
+                if (!note.getUserId().equals(parentComment.getUserId())) {
+                    notificationService.createNotification(3, userId, note.getUserId(),
+                            dto.getNoteId(), "评论了你的笔记");
+                }
+            } else {
+                notificationService.createNotification(3, userId, note.getUserId(),
+                        dto.getNoteId(), notifyContent);
+            }
+        }
     }
 
     /**

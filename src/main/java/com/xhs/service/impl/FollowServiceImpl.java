@@ -5,6 +5,7 @@ import com.xhs.dto.FollowUserDTO;
 import com.xhs.entity.Follow;
 import com.xhs.mapper.FollowMapper;
 import com.xhs.service.FollowService;
+import com.xhs.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +17,7 @@ import java.util.List;
 public class FollowServiceImpl implements FollowService {
 
     private final FollowMapper followMapper;
+    private final NotificationService notificationService;
 
     /**
      * 关注/取消关注（toggle）
@@ -40,6 +42,10 @@ public class FollowServiceImpl implements FollowService {
             follow.setFolloweeId(targetUserId);
             follow.setCreateTime(LocalDateTime.now());
             followMapper.insert(follow);
+
+            // 通知被关注者：有人关注了你
+            notificationService.createNotification(2, userId, targetUserId, null,
+                    "关注了你");
         }
 
         FollowStatusDTO dto = new FollowStatusDTO();

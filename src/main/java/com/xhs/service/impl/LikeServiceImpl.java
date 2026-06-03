@@ -7,6 +7,7 @@ import com.xhs.interceptor.LoginInterceptor;
 import com.xhs.mapper.LikeMapper;
 import com.xhs.mapper.NoteMapper;
 import com.xhs.service.LikeService;
+import com.xhs.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,7 @@ public class LikeServiceImpl implements LikeService {
 
     private final LikeMapper likeMapper;
     private final NoteMapper noteMapper;
+    private final NotificationService notificationService;
 
     /**
      * 点赞/取消点赞核心逻辑（@Transactional 事务保证原子性）
@@ -44,6 +46,13 @@ public class LikeServiceImpl implements LikeService {
             likeMapper.insert(like);
 
             noteMapper.updateLikeCount(noteId, 1);
+
+            // 通知笔记作者：有人赞了你的笔记
+            Note note = noteMapper.selectById(noteId);
+            if (note != null && !note.getUserId().equals(userId)) {
+                notificationService.createNotification(1, userId, note.getUserId(), noteId,
+                        "赞了你的笔记");
+            }
             return true;  // 已点赞
         } else {
             // 已点赞 → 删除点赞记录 + 笔记点赞数 - 1
