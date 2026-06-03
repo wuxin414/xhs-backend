@@ -3,6 +3,8 @@ package com.xhs.controller;
 import com.xhs.common.Result;
 import com.xhs.dto.UserLoginDTO;
 import com.xhs.dto.UserRegisterDTO;
+import com.xhs.dto.UserUpdateDTO;
+import com.xhs.dto.UserStatsDTO;
 import com.xhs.entity.User;
 import com.xhs.service.FileService;
 import com.xhs.service.UserService;
@@ -57,5 +59,25 @@ public class UserController {
         Long userId = LoginInterceptor.LOGIN_USER.get();
         userService.updateAvatar(userId, avatarUrl);
         return Result.success(avatarUrl);
+    }
+
+    /**
+     * 更新用户资料（昵称、简介）
+     */
+    @PutMapping("/profile")
+    public Result<Void> updateProfile(@RequestBody UserUpdateDTO dto) {
+        Long userId = LoginInterceptor.LOGIN_USER.get();
+        userService.updateProfile(userId, dto);
+        return Result.success();
+    }
+
+    /**
+     * 获取用户统计数据（关注、粉丝、获赞）
+     */
+    @GetMapping("/stats")
+    public Result<UserStatsDTO> stats() {
+        Long userId = LoginInterceptor.LOGIN_USER.get();
+        UserStatsDTO stats = userService.getUserStats(userId);
+        return Result.success(stats);
     }
 }

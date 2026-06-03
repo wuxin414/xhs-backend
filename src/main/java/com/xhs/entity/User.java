@@ -10,6 +10,7 @@ public class User {
     private String password;
     private String nickname;
     private String avatar;
+    private String bio;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
 }

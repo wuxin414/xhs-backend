@@ -4,8 +4,11 @@ import com.xhs.common.enums.ResultCode;
 import com.xhs.common.exception.BusinessException;
 import com.xhs.dto.UserLoginDTO;
 import com.xhs.dto.UserRegisterDTO;
+import com.xhs.dto.UserUpdateDTO;
+import com.xhs.dto.UserStatsDTO;
 import com.xhs.entity.User;
 import com.xhs.interceptor.LoginInterceptor;
+import com.xhs.mapper.NoteMapper;
 import com.xhs.mapper.UserMapper;
 import com.xhs.service.UserService;
 import com.xhs.common.util.JwtUtil;
@@ -20,6 +23,7 @@ import java.time.LocalDateTime;
 public class UserServiceImpl implements UserService {
 
     private final UserMapper userMapper;
+    private final NoteMapper noteMapper;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
 
@@ -87,5 +91,37 @@ public class UserServiceImpl implements UserService {
         user.setAvatar(avatarUrl);
         user.setUpdateTime(LocalDateTime.now());
         userMapper.update(user);
+    }
+
+    /**
+     * 更新用户资料（昵称、简介）
+     */
+    @Override
+    public void updateProfile(Long userId, UserUpdateDTO dto) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BusinessException(ResultCode.USER_NOT_EXIST);
+        }
+        if (dto.getNickname() != null && !dto.getNickname().trim().isEmpty()) {
+            user.setNickname(dto.getNickname().trim());
+        }
+        if (dto.getBio() != null) {
+            user.setBio(dto.getBio().trim());
+        }
+        user.setUpdateTime(LocalDateTime.now());
+        userMapper.update(user);
+    }
+
+    /**
+     * 获取用户统计数据（关注、粉丝、获赞）
+     * 目前关注/粉丝暂无独立表，返回 0；获赞数汇总该用户所有笔记的 like_count
+     */
+    @Override
+    public UserStatsDTO getUserStats(Long userId) {
+        UserStatsDTO stats = new UserStatsDTO();
+        stats.setFollowingCount(0);
+        stats.setFollowerCount(0);
+        stats.setLikedCount(noteMapper.sumLikeCountByUserId(userId));
+        return stats;
     }
 }

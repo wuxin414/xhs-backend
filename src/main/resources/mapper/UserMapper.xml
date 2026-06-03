@@ -11,6 +11,7 @@
         <result property="password" column="password"/>
         <result property="nickname" column="nickname"/>
         <result property="avatar" column="avatar"/>
+        <result property="bio" column="bio"/>
         <result property="createTime" column="create_time"/>
         <result property="updateTime" column="update_time"/>
     </resultMap>
@@ -24,8 +25,8 @@
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        insert into user(username, password, nickname, avatar, create_time, update_time)
-        values(#{username}, #{password}, #{nickname}, #{avatar},
+        insert into user(username, password, nickname, avatar, bio, create_time, update_time)
+        values(#{username}, #{password}, #{nickname}, #{avatar}, #{bio},
                COALESCE(#{createTime}, NOW()),
                COALESCE(#{updateTime}, NOW()))
     </insert>
@@ -33,6 +34,7 @@
     <update id="update">
         update user set
                         username=#{username},password=#{password},nickname=#{nickname},avatar=#{avatar},
+                        bio=#{bio},
                         update_time=#{updateTime}
         where id=#{id}
     </update>

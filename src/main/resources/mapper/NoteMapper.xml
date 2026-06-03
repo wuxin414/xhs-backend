@@ -81,4 +81,9 @@
         order by n.create_time desc
     </select>
 
+    <!-- 汇总指定用户所有笔记的点赞总数 -->
+    <select id="sumLikeCountByUserId" resultType="int">
+        select COALESCE(SUM(like_count), 0) from note where user_id = #{userId} and status = 0
+    </select>
+
 </mapper>

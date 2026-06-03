@@ -30,4 +30,7 @@ public interface NoteMapper {
 
     // 搜索笔记（根据标题或内容模糊匹配）
     List<NoteDetailVO> searchByKeyword(String keyword);
+
+    // 汇总指定用户所有笔记的点赞总数
+    int sumLikeCountByUserId(Long userId);
 }
