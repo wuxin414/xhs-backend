@@ -136,3 +136,23 @@ chore：其他杂项（不影响 src、test 的改动）
     业务异常抛出自定义异常，全局异常统一返回 Result。
 26.Postman 全接口测试     ✅
     逐个测注册、登录、发笔记、点赞、评论、分页。
+
+
+
+===== 重大问题记录 =====
+1.个人中心里笔记界面与数据库中笔记信息进行同步，后端报错
+# 问题原因：
+MyBatis 内置将 Collection 注册为 java.util.Collection 的别名。
+实体类也叫 Collection 时，MyBatis 扫描实体类时尝试注册同名别名，直接抛出 The alias 'Collection' is already mapped to the value 'java.util.Collection'，
+导致 sqlSessionFactory 创建失败，整个 Spring 容器启动崩溃。
+# 修复方案：
+将实体类 Collection 重命名为 NoteAlbum（数据库表名 collection 不变）：
+
+2.写关注的时候点进笔记出现白屏
+# 根本原因分析：
+之前 NoteDetail.tsx 使用多个 useCallback 互相依赖，特别是 loadNote 依赖了定义在后面的 loadFollowStatus，导致 React hooks 依赖链断裂。这会造成：
+loadNote 每次渲染重新创建
+useEffect 不断重新触发
+可能造成无限渲染循环，React 直接停止渲染 → 白屏
+# 修复方案：
+将分散的 useCallback 合并为单个 useEffect，所有数据加载在同一个异步函数中串行执行，使用 cancelled 标志防止组件卸载后的状态更新。现在刷新前端页面即可正常显示笔记详情。

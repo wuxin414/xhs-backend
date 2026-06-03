@@ -8,6 +8,7 @@ import com.xhs.dto.UserUpdateDTO;
 import com.xhs.dto.UserStatsDTO;
 import com.xhs.entity.User;
 import com.xhs.interceptor.LoginInterceptor;
+import com.xhs.mapper.FollowMapper;
 import com.xhs.mapper.NoteMapper;
 import com.xhs.mapper.UserMapper;
 import com.xhs.service.UserService;
@@ -24,6 +25,7 @@ public class UserServiceImpl implements UserService {
 
     private final UserMapper userMapper;
     private final NoteMapper noteMapper;
+    private final FollowMapper followMapper;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
 
@@ -114,13 +116,12 @@ public class UserServiceImpl implements UserService {
 
     /**
      * 获取用户统计数据（关注、粉丝、获赞）
-     * 目前关注/粉丝暂无独立表，返回 0；获赞数汇总该用户所有笔记的 like_count
      */
     @Override
     public UserStatsDTO getUserStats(Long userId) {
         UserStatsDTO stats = new UserStatsDTO();
-        stats.setFollowingCount(0);
-        stats.setFollowerCount(0);
+        stats.setFollowingCount(followMapper.countFollowing(userId));
+        stats.setFollowerCount(followMapper.countFollowers(userId));
         stats.setLikedCount(noteMapper.sumLikeCountByUserId(userId));
         return stats;
     }

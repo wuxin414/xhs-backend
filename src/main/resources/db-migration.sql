@@ -42,7 +42,18 @@ CREATE TABLE IF NOT EXISTS history (
     INDEX idx_user_update (user_id, update_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='笔记浏览记录表';
 
--- 5. 创建收藏表（用户收藏他人笔记）
+-- 5. 创建关注表（用户关注关系）
+CREATE TABLE IF NOT EXISTS follow (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    follower_id BIGINT NOT NULL COMMENT '关注者用户ID',
+    followee_id BIGINT NOT NULL COMMENT '被关注者用户ID',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_follower_followee (follower_id, followee_id),
+    INDEX idx_follower_id (follower_id),
+    INDEX idx_followee_id (followee_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户关注关系表';
+
+-- 6. 创建收藏表（用户收藏他人笔记）
 CREATE TABLE IF NOT EXISTS favorite (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     user_id BIGINT NOT NULL COMMENT '收藏者用户ID',
