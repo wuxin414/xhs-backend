@@ -30,8 +30,8 @@ public class WebConfig implements WebMvcConfigurer {
                         "/note/list",           // 放行笔记列表（游客可浏览）
                         "/note/detail/**",      // 放行笔记详情（游客可查看）
                         "/note/search",         // 放行笔记搜索（游客可搜索）
-                        "/comment/list/**",     // 放行评论列表（游客可查看）
-                        "/favorite/status/**"   // 放行收藏状态查询（游客可查看）
+                        "/comment/list/**"     // 放行评论列表（游客可查看）
+                        // 注意：收藏状态查询需要登录（需要userId），不放行
                 );
     }
 
