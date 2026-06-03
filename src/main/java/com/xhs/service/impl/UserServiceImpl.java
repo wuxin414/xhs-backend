@@ -74,4 +74,18 @@ public class UserServiceImpl implements UserService {
         Long userId = LoginInterceptor.LOGIN_USER.get();
         return userMapper.selectById(userId);
     }
+
+    /**
+     * 更新用户头像
+     */
+    @Override
+    public void updateAvatar(Long userId, String avatarUrl) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BusinessException(ResultCode.USER_NOT_EXIST);
+        }
+        user.setAvatar(avatarUrl);
+        user.setUpdateTime(LocalDateTime.now());
+        userMapper.update(user);
+    }
 }

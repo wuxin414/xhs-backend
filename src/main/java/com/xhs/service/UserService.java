@@ -20,4 +20,9 @@ public interface UserService {
      * 获取当前登录用户信息
      */
     User getCurrentUser();
+
+    /**
+     * 更新用户头像
+     */
+    void updateAvatar(Long userId, String avatarUrl);
 }

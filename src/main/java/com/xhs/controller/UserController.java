@@ -4,9 +4,12 @@ import com.xhs.common.Result;
 import com.xhs.dto.UserLoginDTO;
 import com.xhs.dto.UserRegisterDTO;
 import com.xhs.entity.User;
+import com.xhs.service.FileService;
 import com.xhs.service.UserService;
+import com.xhs.interceptor.LoginInterceptor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/user")
@@ -14,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
 
     private final UserService userService;
+    private final FileService fileService;
 
     /**
      * 注册接口
@@ -40,5 +44,18 @@ public class UserController {
     public Result<User> info() {
         User user = userService.getCurrentUser();
         return Result.success(user);
+    }
+
+    /**
+     * 上传头像
+     */
+    @PostMapping("/avatar")
+    public Result<String> uploadAvatar(@RequestParam("file") MultipartFile file) {
+        // 1. 上传图片文件
+        String avatarUrl = fileService.uploadImage(file);
+        // 2. 更新用户头像字段
+        Long userId = LoginInterceptor.LOGIN_USER.get();
+        userService.updateAvatar(userId, avatarUrl);
+        return Result.success(avatarUrl);
     }
 }
