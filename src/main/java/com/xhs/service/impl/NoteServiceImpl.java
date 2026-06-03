@@ -72,4 +72,18 @@ public class NoteServiceImpl implements NoteService {
         }
         return vo;
     }
+
+    /**
+     * 搜索笔记：根据关键词模糊匹配标题和内容，分页返回
+     */
+    @Override
+    public PageResult<NoteDetailVO> search(String keyword, int page, int size) {
+        if (!StringUtils.hasText(keyword)) {
+            return PageResult.build(0L, List.of());
+        }
+        PageHelper.startPage(page, size);
+        List<NoteDetailVO> list = noteMapper.searchByKeyword(keyword.trim());
+        PageInfo<NoteDetailVO> pageInfo = new PageInfo<>(list);
+        return PageResult.build(pageInfo.getTotal(), pageInfo.getList());
+    }
 }

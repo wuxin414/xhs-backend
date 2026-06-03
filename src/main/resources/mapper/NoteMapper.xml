@@ -70,4 +70,15 @@
         where n.id = #{id}
     </select>
 
+    <!-- 搜索笔记：根据标题或内容模糊匹配，仅正常状态 -->
+    <select id="searchByKeyword" resultMap="NoteDetailResultMap">
+        select n.*, u.nickname, u.avatar
+        from note n
+        left join user u on n.user_id = u.id
+        where n.status = 0
+          and (n.title like concat('%', #{keyword}, '%')
+            or n.content like concat('%', #{keyword}, '%'))
+        order by n.create_time desc
+    </select>
+
 </mapper>

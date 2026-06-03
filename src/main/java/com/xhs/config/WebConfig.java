@@ -29,6 +29,7 @@ public class WebConfig implements WebMvcConfigurer {
                         "/file/**",             // 放行上传接口
                         "/note/list",           // 放行笔记列表（游客可浏览）
                         "/note/detail/**",      // 放行笔记详情（游客可查看）
+                        "/note/search",         // 放行笔记搜索（游客可搜索）
                         "/comment/list/**"      // 放行评论列表（游客可查看）
                 );
     }

@@ -27,4 +27,7 @@ public interface NoteMapper {
 
     // 根据笔记ID查询详情（关联用户昵称、头像）
     NoteDetailVO selectDetailById(Long id);
+
+    // 搜索笔记（根据标题或内容模糊匹配）
+    List<NoteDetailVO> searchByKeyword(String keyword);
 }

@@ -21,4 +21,9 @@ public interface NoteService {
      * 笔记详情：根据ID查询笔记详情、关联发布人昵称头像
      */
     NoteDetailVO detail(Long id);
+
+    /**
+     * 搜索笔记：根据关键词模糊匹配标题和内容，分页返回
+     */
+    PageResult<NoteDetailVO> search(String keyword, int page, int size);
 }

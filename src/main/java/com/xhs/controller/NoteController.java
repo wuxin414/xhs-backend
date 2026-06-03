@@ -43,4 +43,15 @@ public class NoteController {
         NoteDetailVO detail = noteService.detail(id);
         return Result.success(detail);
     }
+
+    /**
+     * 搜索笔记：根据关键词模糊匹配标题和内容，分页返回
+     */
+    @GetMapping("/search")
+    public Result<PageResult<NoteDetailVO>> search(@RequestParam String keyword,
+                                                    @RequestParam(defaultValue = "1") int page,
+                                                    @RequestParam(defaultValue = "10") int size) {
+        PageResult<NoteDetailVO> pageResult = noteService.search(keyword, page, size);
+        return Result.success(pageResult);
+    }
 }
