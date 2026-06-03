@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.xhs.mapper.HistoryMapper">
+
+    <!-- 插入浏览记录（ON DUPLICATE KEY 保证幂等，首次插入 create_time） -->
+    <insert id="insert">
+        insert into history(user_id, note_id, create_time, update_time)
+        values(#{userId}, #{noteId}, now(), now())
+    </insert>
+
+    <!-- 更新浏览时间（重复浏览时更新 update_time） -->
+    <update id="updateTime">
+        update history set update_time = now()
+        where user_id = #{userId} and note_id = #{noteId}
+    </update>
+
+    <!-- 检查是否已有浏览记录 -->
+    <select id="exists" resultType="int">
+        select count(1) from history where user_id = #{userId} and note_id = #{noteId}
+    </select>
+
+    <!-- 分页查询用户浏览过的笔记（关联笔记和用户信息，按最近浏览时间倒序） -->
+    <select id="selectHistoryNotesByUserId" resultMap="com.xhs.mapper.NoteMapper.NoteDetailResultMap">
+        select n.*, u.nickname, u.avatar
+        from history h
+        inner join note n on h.note_id = n.id
+        left join user u on n.user_id = u.id
+        where h.user_id = #{userId} and n.status = 0
+        order by h.update_time desc
+        limit #{offset}, #{size}
+    </select>
+
+    <!-- 统计用户浏览记录数 -->
+    <select id="countByUserId" resultType="int">
+        select count(1) from history where user_id = #{userId}
+    </select>
+
+</mapper>

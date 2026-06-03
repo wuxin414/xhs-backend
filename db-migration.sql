@@ -3,9 +3,8 @@
 -- 添加笔记可见性(visibility) + 合集(collection)功能
 -- ====================================================
 
--- 1. note表添加visibility字段（0=公开, 1=私密）
-ALTER TABLE note ADD COLUMN visibility INT DEFAULT 0 COMMENT '可见性: 0=公开, 1=私密';
-UPDATE note SET visibility = 0 WHERE visibility IS NULL;
+-- 1. note表添加visibility字段（0=公开, 1=私密）[幂等: 列已存在则跳过]
+ALTER TABLE note ADD COLUMN IF NOT EXISTS visibility INT DEFAULT 0 COMMENT '可见性: 0=公开, 1=私密';
 
 -- 2. 创建合集表
 CREATE TABLE IF NOT EXISTS collection (
@@ -31,7 +30,19 @@ CREATE TABLE IF NOT EXISTS note_collection (
     INDEX idx_collection_id (collection_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='笔记合集关联表';
 
--- 4. 创建收藏表（用户收藏他人笔记）
+-- 4. 创建浏览记录表（用户浏览笔记记录）
+CREATE TABLE IF NOT EXISTS history (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL COMMENT '浏览者用户ID',
+    note_id BIGINT NOT NULL COMMENT '被浏览的笔记ID',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '首次浏览时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '最近浏览时间',
+    UNIQUE KEY uk_user_note (user_id, note_id),
+    INDEX idx_user_id (user_id),
+    INDEX idx_user_update (user_id, update_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='笔记浏览记录表';
+
+-- 5. 创建收藏表（用户收藏他人笔记）
 CREATE TABLE IF NOT EXISTS favorite (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     user_id BIGINT NOT NULL COMMENT '收藏者用户ID',
