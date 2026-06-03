@@ -34,4 +34,34 @@
         select follower_id from follow where followee_id = #{userId}
     </select>
 
+    <!-- 关注列表：我关注的人，带用户信息 + 是否互关 -->
+    <select id="selectFollowingWithUser" resultType="com.xhs.dto.FollowUserDTO">
+        SELECT
+            u.id,
+            u.nickname,
+            u.avatar,
+            u.bio,
+            CASE WHEN f2.follower_id IS NOT NULL THEN 1 ELSE 0 END AS followed
+        FROM follow f
+        INNER JOIN user u ON u.id = f.followee_id
+        LEFT JOIN follow f2 ON f2.follower_id = f.followee_id AND f2.followee_id = #{currentUserId}
+        WHERE f.follower_id = #{userId}
+        ORDER BY f.create_time DESC
+    </select>
+
+    <!-- 粉丝列表：关注我的人，带用户信息 + 是否互关 -->
+    <select id="selectFollowersWithUser" resultType="com.xhs.dto.FollowUserDTO">
+        SELECT
+            u.id,
+            u.nickname,
+            u.avatar,
+            u.bio,
+            CASE WHEN f2.follower_id IS NOT NULL THEN 1 ELSE 0 END AS followed
+        FROM follow f
+        INNER JOIN user u ON u.id = f.follower_id
+        LEFT JOIN follow f2 ON f2.follower_id = #{currentUserId} AND f2.followee_id = f.follower_id
+        WHERE f.followee_id = #{userId}
+        ORDER BY f.create_time DESC
+    </select>
+
 </mapper>

@@ -1,5 +1,6 @@
 package com.xhs.mapper;
 
+import com.xhs.dto.FollowUserDTO;
 import com.xhs.entity.Follow;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -29,4 +30,14 @@ public interface FollowMapper {
 
     // 获取用户的粉丝列表
     List<Long> selectFollowerIds(@Param("userId") Long userId);
+
+    /**
+     * 获取关注列表（含用户信息 + 是否互相关注标记）
+     */
+    List<FollowUserDTO> selectFollowingWithUser(@Param("userId") Long userId, @Param("currentUserId") Long currentUserId);
+
+    /**
+     * 获取粉丝列表（含用户信息 + 是否互相关注标记）
+     */
+    List<FollowUserDTO> selectFollowersWithUser(@Param("userId") Long userId, @Param("currentUserId") Long currentUserId);
 }

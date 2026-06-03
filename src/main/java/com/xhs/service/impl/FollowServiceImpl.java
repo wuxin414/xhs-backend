@@ -1,6 +1,7 @@
 package com.xhs.service.impl;
 
 import com.xhs.dto.FollowStatusDTO;
+import com.xhs.dto.FollowUserDTO;
 import com.xhs.entity.Follow;
 import com.xhs.mapper.FollowMapper;
 import com.xhs.service.FollowService;
@@ -8,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -53,5 +55,21 @@ public class FollowServiceImpl implements FollowService {
         FollowStatusDTO dto = new FollowStatusDTO();
         dto.setFollowed(followMapper.exists(userId, targetUserId) > 0);
         return dto;
+    }
+
+    /**
+     * 获取关注列表（含用户信息 + 是否互关）
+     */
+    @Override
+    public List<FollowUserDTO> getFollowingList(Long userId, Long currentUserId) {
+        return followMapper.selectFollowingWithUser(userId, currentUserId);
+    }
+
+    /**
+     * 获取粉丝列表（含用户信息 + 是否互关）
+     */
+    @Override
+    public List<FollowUserDTO> getFollowerList(Long userId, Long currentUserId) {
+        return followMapper.selectFollowersWithUser(userId, currentUserId);
     }
 }
