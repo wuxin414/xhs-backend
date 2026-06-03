@@ -25,7 +25,11 @@ public enum ResultCode {
     COMMENT_NOT_EXIST(3001, "评论不存在"),
 
     // 点赞异常
-    LIKE_REPEAT(4001, "请勿重复点赞");
+    LIKE_REPEAT(4001, "请勿重复点赞"),
+
+    // 收藏异常
+    FAVORITE_ALREADY(5001, "已收藏该笔记"),
+    FAVORITE_NOT_EXIST(5002, "未收藏该笔记");
 
     private final Integer code;
     private final String message;

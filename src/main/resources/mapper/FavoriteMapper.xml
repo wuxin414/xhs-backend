@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.xhs.mapper.FavoriteMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into favorite(user_id, note_id, create_time)
+        values(#{userId}, #{noteId}, #{createTime})
+    </insert>
+
+    <delete id="delete">
+        delete from favorite where user_id = #{userId} and note_id = #{noteId}
+    </delete>
+
+    <select id="exists" resultType="int">
+        select count(1) from favorite where user_id = #{userId} and note_id = #{noteId}
+    </select>
+
+    <!-- 获取用户收藏的笔记列表（关联笔记和用户信息） -->
+    <select id="selectFavoriteNotesByUserId" resultMap="com.xhs.mapper.NoteMapper.NoteDetailResultMap">
+        select n.*, u.nickname, u.avatar
+        from favorite f
+        inner join note n on f.note_id = n.id
+        left join user u on n.user_id = u.id
+        where f.user_id = #{userId} and n.status = 0
+        order by f.create_time desc
+    </select>
+
+    <!-- 统计用户收藏数 -->
+    <select id="countByUserId" resultType="int">
+        select count(1) from favorite where user_id = #{userId}
+    </select>
+
+</mapper>

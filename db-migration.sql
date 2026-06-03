@@ -30,3 +30,14 @@ CREATE TABLE IF NOT EXISTS note_collection (
     INDEX idx_note_id (note_id),
     INDEX idx_collection_id (collection_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='笔记合集关联表';
+
+-- 4. 创建收藏表（用户收藏他人笔记）
+CREATE TABLE IF NOT EXISTS favorite (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL COMMENT '收藏者用户ID',
+    note_id BIGINT NOT NULL COMMENT '被收藏的笔记ID',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_user_note (user_id, note_id),
+    INDEX idx_user_id (user_id),
+    INDEX idx_note_id (note_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='笔记收藏表';

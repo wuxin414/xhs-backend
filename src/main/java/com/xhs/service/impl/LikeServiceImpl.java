@@ -1,6 +1,8 @@
 package com.xhs.service.impl;
 
+import com.xhs.common.PageResult;
 import com.xhs.entity.Like;
+import com.xhs.entity.Note;
 import com.xhs.interceptor.LoginInterceptor;
 import com.xhs.mapper.LikeMapper;
 import com.xhs.mapper.NoteMapper;
@@ -10,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -58,5 +61,17 @@ public class LikeServiceImpl implements LikeService {
         Long userId = LoginInterceptor.LOGIN_USER.get();
         Like exist = likeMapper.selectByUserAndNote(userId, noteId);
         return exist != null;
+    }
+
+    /**
+     * 分页获取当前用户赞过的笔记列表
+     */
+    @Override
+    public PageResult<Note> getLikedNotes(int page, int size) {
+        Long userId = LoginInterceptor.LOGIN_USER.get();
+        int offset = (page - 1) * size;
+        List<Note> list = likeMapper.selectLikedNotesByUserId(userId, offset, size);
+        int total = likeMapper.countByUserId(userId);
+        return PageResult.build((long) total, list);
     }
 }
