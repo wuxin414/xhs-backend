@@ -95,4 +95,24 @@ public class NoteController {
         int[] stats = noteService.getMyNoteStats();
         return Result.success(Map.of("publicCount", stats[0], "privateCount", stats[1], "collectionCount", stats[2]));
     }
+
+    /**
+     * 获取某用户的公开笔记列表（查看他人主页用）
+     */
+    @GetMapping("/user-list/{userId}")
+    public Result<PageResult<NoteDetailVO>> userPublicNotes(@PathVariable Long userId,
+                                                             @RequestParam(defaultValue = "1") int page,
+                                                             @RequestParam(defaultValue = "10") int size) {
+        PageResult<NoteDetailVO> result = noteService.userPublicNotes(userId, page, size);
+        return Result.success(result);
+    }
+
+    /**
+     * 统计某用户的公开笔记数量
+     */
+    @GetMapping("/user-public-count/{userId}")
+    public Result<Integer> userPublicCount(@PathVariable Long userId) {
+        int count = noteService.countUserPublicNotes(userId);
+        return Result.success(count);
+    }
 }

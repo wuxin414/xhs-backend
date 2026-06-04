@@ -49,6 +49,24 @@ public class UserController {
     }
 
     /**
+     * 根据用户ID获取公开信息（查看他人主页用）
+     */
+    @GetMapping("/info/{userId}")
+    public Result<User> infoById(@PathVariable Long userId) {
+        User user = userService.getUserById(userId);
+        return Result.success(user);
+    }
+
+    /**
+     * 获取某用户的统计数据（关注、粉丝、获赞）
+     */
+    @GetMapping("/stats/{userId}")
+    public Result<UserStatsDTO> statsById(@PathVariable Long userId) {
+        UserStatsDTO stats = userService.getUserStats(userId);
+        return Result.success(stats);
+    }
+
+    /**
      * 上传头像
      */
     @PostMapping("/avatar")

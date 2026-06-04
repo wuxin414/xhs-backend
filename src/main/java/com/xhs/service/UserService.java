@@ -37,4 +37,9 @@ public interface UserService {
      * 获取用户统计数据（关注、粉丝、获赞）
      */
     UserStatsDTO getUserStats(Long userId);
+
+    /**
+     * 根据用户ID获取公开信息（查看他人主页用，隐藏密码等敏感信息）
+     */
+    User getUserById(Long userId);
 }

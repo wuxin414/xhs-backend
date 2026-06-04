@@ -157,4 +157,17 @@ public class NoteServiceImpl implements NoteService {
         int collectionCount = collectionMapper.selectByUserId(userId).size();
         return new int[]{publicCount, privateCount, collectionCount};
     }
+
+    @Override
+    public PageResult<NoteDetailVO> userPublicNotes(Long userId, int page, int size) {
+        PageHelper.startPage(page, size);
+        List<NoteDetailVO> list = noteMapper.selectByUserIdAndVisibility(userId, 0);
+        PageInfo<NoteDetailVO> pageInfo = new PageInfo<>(list);
+        return PageResult.build(pageInfo.getTotal(), pageInfo.getList());
+    }
+
+    @Override
+    public int countUserPublicNotes(Long userId) {
+        return noteMapper.countByUserIdAndVisibility(userId, 0);
+    }
 }

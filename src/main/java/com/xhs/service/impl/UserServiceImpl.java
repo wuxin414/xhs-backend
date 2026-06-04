@@ -125,4 +125,15 @@ public class UserServiceImpl implements UserService {
         stats.setLikedCount(noteMapper.sumLikeCountByUserId(userId));
         return stats;
     }
+
+    @Override
+    public User getUserById(Long userId) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BusinessException(ResultCode.USER_NOT_EXIST);
+        }
+        // 隐藏敏感信息
+        user.setPassword(null);
+        return user;
+    }
 }

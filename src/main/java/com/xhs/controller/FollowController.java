@@ -38,22 +38,24 @@ public class FollowController {
     }
 
     /**
-     * 获取当前用户的关注列表
+     * 获取用户的关注列表（不传 userId 则查当前登录用户）
      */
     @GetMapping("/following")
-    public Result<List<FollowUserDTO>> following() {
-        Long userId = LoginInterceptor.LOGIN_USER.get();
-        List<FollowUserDTO> list = followService.getFollowingList(userId, userId);
+    public Result<List<FollowUserDTO>> following(@RequestParam(required = false) Long userId) {
+        Long currentUserId = LoginInterceptor.LOGIN_USER.get();
+        if (userId == null) userId = currentUserId;
+        List<FollowUserDTO> list = followService.getFollowingList(userId, currentUserId);
         return Result.success(list);
     }
 
     /**
-     * 获取当前用户的粉丝列表
+     * 获取用户的粉丝列表（不传 userId 则查当前登录用户）
      */
     @GetMapping("/followers")
-    public Result<List<FollowUserDTO>> followers() {
-        Long userId = LoginInterceptor.LOGIN_USER.get();
-        List<FollowUserDTO> list = followService.getFollowerList(userId, userId);
+    public Result<List<FollowUserDTO>> followers(@RequestParam(required = false) Long userId) {
+        Long currentUserId = LoginInterceptor.LOGIN_USER.get();
+        if (userId == null) userId = currentUserId;
+        List<FollowUserDTO> list = followService.getFollowerList(userId, currentUserId);
         return Result.success(list);
     }
 }

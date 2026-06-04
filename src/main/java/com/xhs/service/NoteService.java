@@ -45,4 +45,14 @@ public interface NoteService {
      * 获取当前用户的笔记统计（公开数、私密数、合集数）
      */
     int[] getMyNoteStats();
+
+    /**
+     * 获取某用户的公开笔记列表（查看他人主页用）
+     */
+    PageResult<NoteDetailVO> userPublicNotes(Long userId, int page, int size);
+
+    /**
+     * 统计某用户的公开笔记数量
+     */
+    int countUserPublicNotes(Long userId);
 }
