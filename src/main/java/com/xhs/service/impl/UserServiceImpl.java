@@ -1,5 +1,6 @@
 package com.xhs.service.impl;
 
+import com.xhs.common.PageResult;
 import com.xhs.common.enums.ResultCode;
 import com.xhs.common.exception.BusinessException;
 import com.xhs.dto.UserLoginDTO;
@@ -13,11 +14,14 @@ import com.xhs.mapper.NoteMapper;
 import com.xhs.mapper.UserMapper;
 import com.xhs.service.UserService;
 import com.xhs.common.util.JwtUtil;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -135,5 +139,18 @@ public class UserServiceImpl implements UserService {
         // 隐藏敏感信息
         user.setPassword(null);
         return user;
+    }
+
+    @Override
+    public PageResult<User> searchUsers(String keyword, int page, int size) {
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return PageResult.build(0L, List.of());
+        }
+        PageHelper.startPage(page, size);
+        List<User> list = userMapper.searchByKeyword(keyword.trim());
+        // 隐藏密码
+        list.forEach(u -> u.setPassword(null));
+        PageInfo<User> pageInfo = new PageInfo<>(list);
+        return PageResult.build(pageInfo.getTotal(), pageInfo.getList());
     }
 }

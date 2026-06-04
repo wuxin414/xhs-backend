@@ -2,6 +2,7 @@ package com.xhs.mapper;
 
 import com.xhs.entity.User;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 @Mapper
@@ -24,4 +25,7 @@ public interface UserMapper {
 
     // 查询所有用户
     List<User> selectList();
+
+    // 搜索用户：根据昵称模糊匹配
+    List<User> searchByKeyword(@Param("keyword") String keyword);
 }

@@ -1,5 +1,6 @@
 package com.xhs.controller;
 
+import com.xhs.common.PageResult;
 import com.xhs.common.Result;
 import com.xhs.dto.UserLoginDTO;
 import com.xhs.dto.UserRegisterDTO;
@@ -97,5 +98,16 @@ public class UserController {
         Long userId = LoginInterceptor.LOGIN_USER.get();
         UserStatsDTO stats = userService.getUserStats(userId);
         return Result.success(stats);
+    }
+
+    /**
+     * 搜索用户：根据昵称或用户名模糊匹配
+     */
+    @GetMapping("/search")
+    public Result<PageResult<User>> search(@RequestParam String keyword,
+                                           @RequestParam(defaultValue = "1") int page,
+                                           @RequestParam(defaultValue = "10") int size) {
+        PageResult<User> pageResult = userService.searchUsers(keyword, page, size);
+        return Result.success(pageResult);
     }
 }

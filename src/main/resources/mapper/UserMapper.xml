@@ -47,4 +47,11 @@
         select * from user
     </select>
 
+    <select id="searchByKeyword" resultMap="BaseResultMap">
+        select * from user
+        where nickname like concat('%', #{keyword}, '%')
+           or username like concat('%', #{keyword}, '%')
+        order by create_time desc
+    </select>
+
 </mapper>

@@ -1,5 +1,6 @@
 package com.xhs.service;
 
+import com.xhs.common.PageResult;
 import com.xhs.entity.User;
 import com.xhs.dto.UserLoginDTO;
 import com.xhs.dto.UserRegisterDTO;
@@ -42,4 +43,9 @@ public interface UserService {
      * 根据用户ID获取公开信息（查看他人主页用，隐藏密码等敏感信息）
      */
     User getUserById(Long userId);
+
+    /**
+     * 搜索用户：根据昵称或用户名模糊匹配，分页返回
+     */
+    PageResult<User> searchUsers(String keyword, int page, int size);
 }
