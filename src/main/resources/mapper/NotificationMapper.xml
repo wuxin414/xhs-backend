@@ -55,6 +55,7 @@
           AND sender_id = #{senderId}
           AND receiver_id = #{receiverId}
           AND (target_id = #{targetId} OR (target_id IS NULL AND #{targetId} IS NULL))
+          AND content = #{content}
           AND is_read = 0
     </select>
 

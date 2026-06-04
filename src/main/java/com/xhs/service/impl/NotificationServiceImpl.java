@@ -28,8 +28,8 @@ public class NotificationServiceImpl implements NotificationService {
             return;
         }
 
-        // 检查是否已存在相同的未读通知，避免重复
-        if (notificationMapper.existsByTypeSenderReceiver(type, senderId, receiverId, targetId) > 0) {
+        // 检查是否已存在相同的未读通知，避免重复（type+sender+receiver+target+content 去重）
+        if (notificationMapper.existsByTypeSenderReceiver(type, senderId, receiverId, targetId, content) > 0) {
             return;
         }
 

@@ -37,11 +37,12 @@ public interface NotificationMapper {
     /** 将全部通知标记为已读 */
     int markAllRead(@Param("receiverId") Long receiverId);
 
-    /** 删除重复通知（相同 type+sender+receiver+target 已存在时不再插入） */
+    /** 检查是否存在相同的未读通知（type+sender+receiver+target+content 去重） */
     int existsByTypeSenderReceiver(
             @Param("type") Integer type,
             @Param("senderId") Long senderId,
             @Param("receiverId") Long receiverId,
-            @Param("targetId") Long targetId
+            @Param("targetId") Long targetId,
+            @Param("content") String content
     );
 }
