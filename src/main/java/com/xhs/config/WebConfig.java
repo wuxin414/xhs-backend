@@ -2,10 +2,14 @@ package com.xhs.config;
 
 import com.xhs.interceptor.LoginInterceptor;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 @Configuration
 @RequiredArgsConstructor
@@ -13,6 +17,10 @@ public class WebConfig implements WebMvcConfigurer {
 
     // 注入登录拦截器
     private final LoginInterceptor loginInterceptor;
+
+    // 与 FileServiceImpl 使用同一个配置项，确保路径一致
+    @Value("${app.upload.path:${user.dir}/upload/images}")
+    private String uploadPath;
 
     /**
      * 注册拦截器
@@ -35,10 +43,13 @@ public class WebConfig implements WebMvcConfigurer {
                 );
     }
 
-    // 静态资源映射：访问 /images/** → 自动去本地 upload/images 找文件
+    // 静态资源映射：访问 /images/** → 自动去配置的图片目录找文件
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        // 规范化路径，确保以 file: 开头，以 / 结尾
+        Path absPath = Paths.get(uploadPath).toAbsolutePath().normalize();
+        String location = "file:" + absPath.toString().replace("\\", "/") + "/";
         registry.addResourceHandler("/images/**")
-                .addResourceLocations("file:" + System.getProperty("user.dir") + "/upload/images/");
+                .addResourceLocations(location);
     }
 }
