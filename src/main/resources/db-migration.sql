@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS history (
 CREATE TABLE IF NOT EXISTS follow (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     follower_id BIGINT NOT NULL COMMENT '关注者用户ID',
-    followee_id BIGINT NOT NULL COMMENT '被关注者用户ID',
+    followee_id BIGINT NOT NULL COMMENT '被关注用户ID',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uk_follower_followee (follower_id, followee_id),
     INDEX idx_follower_id (follower_id),
@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS favorite (
     UNIQUE KEY uk_user_note (user_id, note_id),
     INDEX idx_user_id (user_id),
     INDEX idx_note_id (note_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='笔记收藏表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户收藏表';
 
 -- 7. 创建私信消息表
 CREATE TABLE IF NOT EXISTS message (
@@ -92,3 +92,43 @@ CREATE TABLE IF NOT EXISTS notification (
     INDEX idx_receiver_read (receiver_id, is_read),
     INDEX idx_type_sender_receiver (type, sender_id, receiver_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='互动通知表';
+
+-- ====================================================
+-- 设置与账号安全相关表
+-- ====================================================
+
+-- 9. 用户设置表（字体大小、深色模式等）
+CREATE TABLE IF NOT EXISTS user_settings (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL UNIQUE COMMENT '用户ID',
+    font_size INT DEFAULT 0 COMMENT '字体大小: -1=小, 0=默认(中), 1=大',
+    dark_mode INT DEFAULT 0 COMMENT '深色模式: 0=关闭, 1=开启',
+    auto_refresh INT DEFAULT 1 COMMENT '自动刷新: 0=关闭, 1=开启',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户设置表';
+
+-- 10. 第三方账号绑定表（QQ、微信、微博等）
+CREATE TABLE IF NOT EXISTS user_bind_account (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL COMMENT '绑定者用户ID',
+    bind_type INT NOT NULL COMMENT '绑定平台: 1=微信, 2=微博, 3=QQ',
+    open_id VARCHAR(100) DEFAULT '' COMMENT '第三方平台openId',
+    nickname VARCHAR(100) DEFAULT '' COMMENT '第三方昵称',
+    avatar VARCHAR(500) DEFAULT '' COMMENT '第三方头像',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_user_bind (user_id, bind_type),
+    INDEX idx_user_id (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='第三方账号绑定表';
+
+-- 11. 登录设备管理表
+CREATE TABLE IF NOT EXISTS login_device (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    device_name VARCHAR(100) DEFAULT '' COMMENT '设备名称（如 iPhone 15、Chrome）',
+    device_info VARCHAR(200) DEFAULT '' COMMENT '设备详细信息',
+    login_ip VARCHAR(50) DEFAULT '' COMMENT '登录IP地址',
+    last_active DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '最后活跃时间',
+    is_current INT DEFAULT 0 COMMENT '是否当前设备: 0=否, 1=是',
+    INDEX idx_user_id (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='登录设备管理表';

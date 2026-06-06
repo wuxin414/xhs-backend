@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xhs.mapper.BindAccountMapper">
+
+    <resultMap id="BaseResultMap" type="com.xhs.entity.BindAccount">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="bind_type" property="bindType"/>
+        <result column="open_id" property="openId"/>
+        <result column="nickname" property="nickname"/>
+        <result column="avatar" property="avatar"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="findByUserId" resultMap="BaseResultMap">
+        SELECT * FROM user_bind_account WHERE user_id = #{userId} ORDER BY create_time DESC
+    </select>
+
+    <select id="findByUserIdAndType" resultMap="BaseResultMap">
+        SELECT * FROM user_bind_account WHERE user_id = #{userId} AND bind_type = #{bindType}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user_bind_account (user_id, bind_type, open_id, nickname, avatar)
+        VALUES (#{userId}, #{bindType}, #{openId}, #{nickname}, #{avatar})
+    </insert>
+
+    <delete id="deleteByUserIdAndType">
+        DELETE FROM user_bind_account WHERE user_id = #{userId} AND bind_type = #{bindType}
+    </delete>
+
+</mapper>

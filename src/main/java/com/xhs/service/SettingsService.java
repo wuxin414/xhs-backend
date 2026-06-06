@@ -1,0 +1,45 @@
+package com.xhs.service;
+
+import com.xhs.entity.BindAccount;
+import com.xhs.entity.LoginDevice;
+import com.xhs.entity.UserSetting;
+
+import java.util.List;
+
+public interface SettingsService {
+
+    // ===== 通用设置 =====
+
+    /** 获取用户设置（不存在则自动创建默认值） */
+    UserSetting getSettings(Long userId);
+
+    /** 更新用户设置 */
+    UserSetting updateSettings(Long userId, Integer fontSize, Integer darkMode, Integer autoRefresh);
+
+    // ===== 第三方绑定 =====
+
+    /** 获取用户的绑定账号列表 */
+    List<BindAccount> getBindAccounts(Long userId);
+
+    /** 绑定第三方账号 */
+    BindAccount bindAccount(Long userId, Integer bindType, String openId, String nickname, String avatar);
+
+    /** 解绑第三方账号 */
+    void unbindAccount(Long userId, Integer bindType);
+
+    // ===== 登录设备管理 =====
+
+    /** 获取登录设备列表 */
+    List<LoginDevice> getDevices(Long userId);
+
+    /** 记录新登录设备 */
+    LoginDevice recordLogin(Long userId, String deviceName, String deviceInfo, String loginIp);
+
+    /** 移除登录设备 */
+    void removeDevice(Long userId, Long deviceId);
+
+    // ===== 账号注销 =====
+
+    /** 注销账号 */
+    void deleteAccount(Long userId);
+}

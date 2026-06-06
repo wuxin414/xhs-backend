@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xhs.mapper.LoginDeviceMapper">
+
+    <resultMap id="BaseResultMap" type="com.xhs.entity.LoginDevice">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="device_name" property="deviceName"/>
+        <result column="device_info" property="deviceInfo"/>
+        <result column="login_ip" property="loginIp"/>
+        <result column="last_active" property="lastActive"/>
+        <result column="is_current" property="isCurrent"/>
+    </resultMap>
+
+    <select id="findByUserId" resultMap="BaseResultMap">
+        SELECT * FROM login_device WHERE user_id = #{userId} ORDER BY last_active DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO login_device (user_id, device_name, device_info, login_ip, is_current)
+        VALUES (#{userId}, #{deviceName}, #{deviceInfo}, #{loginIp}, #{isCurrent})
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM login_device WHERE id = #{id}
+    </delete>
+
+    <update id="updateCurrentByUserId">
+        UPDATE login_device SET is_current = 0 WHERE user_id = #{userId}
+    </update>
+
+</mapper>
