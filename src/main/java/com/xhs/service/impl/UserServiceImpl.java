@@ -48,7 +48,8 @@ public class UserServiceImpl implements UserService {
         User user = new User();
         user.setUsername(dto.getUsername());
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
-        user.setNickname(dto.getUsername()); // 默认昵称为用户名
+        user.setNickname(dto.getNickname() != null && !dto.getNickname().isEmpty()
+                ? dto.getNickname() : dto.getUsername());
         user.setCreateTime(LocalDateTime.now());
         user.setUpdateTime(LocalDateTime.now());
 
