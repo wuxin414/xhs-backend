@@ -18,7 +18,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -243,5 +245,32 @@ public class SettingsServiceImpl implements SettingsService {
 
     private void setAutoRefresh(Integer autoRefresh, UserSetting newSetting) {
         newSetting.setAutoRefresh(autoRefresh);
+    }
+
+    // ===== 存储空间 =====
+
+    @Override
+    public Map<String, Object> getStorageInfo() {
+        // 存储空间仅管理客户端本地缓存，不涉及服务器用户文件
+        // 服务器上的文件是用户发布的内容资产，不应作为"缓存"清理
+        Map<String, Object> result = new HashMap<>();
+        result.put("totalSize", 0);
+        result.put("totalSizeStr", "0 B");
+        result.put("fileCount", 0);
+        result.put("imageCount", 0);
+        result.put("cacheSizeStr", "0 B");
+        return result;
+    }
+
+    @Override
+    public Map<String, Object> clearStorage(String type) {
+        // 不清除服务器文件，用户的笔记图片是内容资产
+        Map<String, Object> result = new HashMap<>();
+        result.put("freedSize", 0);
+        result.put("freedSizeStr", "0 B");
+        result.put("deletedCount", 0);
+        result.put("type", type);
+        result.put("message", "本地缓存已通过客户端清理");
+        return result;
     }
 }

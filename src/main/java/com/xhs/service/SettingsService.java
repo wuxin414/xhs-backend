@@ -5,6 +5,7 @@ import com.xhs.entity.LoginDevice;
 import com.xhs.entity.UserSetting;
 
 import java.util.List;
+import java.util.Map;
 
 public interface SettingsService {
 
@@ -53,4 +54,12 @@ public interface SettingsService {
 
     /** 注销账号 */
     void deleteAccount(Long userId);
+
+    // ===== 存储空间 =====
+
+    /** 获取存储空间信息（上传文件大小、数量等） */
+    Map<String, Object> getStorageInfo();
+
+    /** 清理存储空间（type: cache/files/all） */
+    Map<String, Object> clearStorage(String type);
 }

@@ -151,6 +151,25 @@ public class SettingsController {
         return Result.success();
     }
 
+    // ===== 存储空间 =====
+
+    /** 获取存储空间信息 */
+    @GetMapping("/storage")
+    public Result<Map<String, Object>> getStorageInfo(HttpServletRequest request) {
+        // 验证登录
+        getUserId(request);
+        return Result.success(settingsService.getStorageInfo());
+    }
+
+    /** 清理存储空间 */
+    @PostMapping("/storage/clear")
+    public Result<Map<String, Object>> clearStorage(@RequestBody Map<String, String> body,
+                                                    HttpServletRequest request) {
+        getUserId(request);
+        String type = body.getOrDefault("type", "all");
+        return Result.success(settingsService.clearStorage(type));
+    }
+
     // ===== 账号注销 =====
 
     /** 注销账号 */
