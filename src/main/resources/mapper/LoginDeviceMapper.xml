@@ -16,9 +16,13 @@
         SELECT * FROM login_device WHERE user_id = #{userId} ORDER BY last_active DESC
     </select>
 
+    <select id="findByUserIdAndDeviceName" resultMap="BaseResultMap">
+        SELECT * FROM login_device WHERE user_id = #{userId} AND device_name = #{deviceName} LIMIT 1
+    </select>
+
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO login_device (user_id, device_name, device_info, login_ip, is_current)
-        VALUES (#{userId}, #{deviceName}, #{deviceInfo}, #{loginIp}, #{isCurrent})
+        INSERT INTO login_device (user_id, device_name, device_info, login_ip, last_active, is_current)
+        VALUES (#{userId}, #{deviceName}, #{deviceInfo}, #{loginIp}, NOW(), #{isCurrent})
     </insert>
 
     <delete id="deleteById">
@@ -27,6 +31,10 @@
 
     <update id="updateCurrentByUserId">
         UPDATE login_device SET is_current = 0 WHERE user_id = #{userId}
+    </update>
+
+    <update id="updateActiveTime">
+        UPDATE login_device SET last_active = NOW(), login_ip = #{loginIp}, is_current = 1 WHERE id = #{id}
     </update>
 
 </mapper>

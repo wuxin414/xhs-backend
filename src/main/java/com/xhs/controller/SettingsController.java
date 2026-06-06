@@ -119,6 +119,37 @@ public class SettingsController {
         return Result.success();
     }
 
+    // ===== 密码管理 =====
+
+    /** 检查是否已设置密码 */
+    @GetMapping("/password/status")
+    public Result<Map<String, Boolean>> hasPassword(HttpServletRequest request) {
+        Long userId = getUserId(request);
+        boolean hasPassword = settingsService.hasPassword(userId);
+        return Result.success(Map.of("hasPassword", hasPassword));
+    }
+
+    /** 首次设置密码 */
+    @PostMapping("/password/set")
+    public Result<Void> setPassword(@RequestBody Map<String, String> body,
+                                     HttpServletRequest request) {
+        Long userId = getUserId(request);
+        String newPassword = body.get("newPassword");
+        settingsService.setPassword(userId, newPassword);
+        return Result.success();
+    }
+
+    /** 修改密码 */
+    @PutMapping("/password/change")
+    public Result<Void> changePassword(@RequestBody Map<String, String> body,
+                                        HttpServletRequest request) {
+        Long userId = getUserId(request);
+        String oldPassword = body.get("oldPassword");
+        String newPassword = body.get("newPassword");
+        settingsService.changePassword(userId, oldPassword, newPassword);
+        return Result.success();
+    }
+
     // ===== 账号注销 =====
 
     /** 注销账号 */

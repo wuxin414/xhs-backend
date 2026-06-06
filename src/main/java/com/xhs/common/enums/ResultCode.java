@@ -16,6 +16,11 @@ public enum ResultCode {
     USERNAME_EXIST(1001, "用户名已存在"),
     USER_NOT_EXIST(1002, "用户不存在"),
     PASSWORD_ERROR(1003, "密码错误"),
+    PASSWORD_NOT_SET(1004, "密码未设置"),
+    PASSWORD_ALREADY_SET(1005, "密码已设置"),
+    OLD_PASSWORD_ERROR(1006, "旧密码错误"),
+    NEW_PASSWORD_SAME(1007, "新密码不能与旧密码相同"),
+    PASSWORD_LENGTH_ERROR(1008, "密码长度需为6-20位"),
 
     // 笔记异常
     NOTE_NOT_EXIST(2001, "笔记不存在"),

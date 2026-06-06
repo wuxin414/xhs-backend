@@ -4,6 +4,7 @@ import com.xhs.common.enums.ResultCode;
 import com.xhs.common.exception.BusinessException;
 import com.xhs.entity.BindAccount;
 import com.xhs.entity.LoginDevice;
+import com.xhs.entity.User;
 import com.xhs.entity.UserSetting;
 import com.xhs.mapper.BindAccountMapper;
 import com.xhs.mapper.LoginDeviceMapper;
@@ -12,9 +13,11 @@ import com.xhs.mapper.UserSettingMapper;
 import com.xhs.service.SettingsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Slf4j
@@ -26,6 +29,7 @@ public class SettingsServiceImpl implements SettingsService {
     private final BindAccountMapper bindAccountMapper;
     private final LoginDeviceMapper loginDeviceMapper;
     private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
 
     // ===== 通用设置 =====
 
@@ -115,7 +119,19 @@ public class SettingsServiceImpl implements SettingsService {
 
     @Override
     public LoginDevice recordLogin(Long userId, String deviceName, String deviceInfo, String loginIp) {
-        // 将所有设备的 is_current 设为 0
+        // 检查同一设备是否已存在（按userId+deviceName去重）
+        LoginDevice existing = loginDeviceMapper.findByUserIdAndDeviceName(userId, deviceName);
+
+        if (existing != null) {
+            // 同一设备已存在：将所有设备设为非当前，然后更新该设备为当前
+            loginDeviceMapper.updateCurrentByUserId(userId);
+            loginDeviceMapper.updateActiveTime(existing.getId(), loginIp);
+            existing.setIsCurrent(1);
+            existing.setLoginIp(loginIp);
+            return existing;
+        }
+
+        // 新设备：将所有设备的 is_current 设为 0
         loginDeviceMapper.updateCurrentByUserId(userId);
 
         LoginDevice device = new LoginDevice();
@@ -126,6 +142,7 @@ public class SettingsServiceImpl implements SettingsService {
         device.setIsCurrent(1);
         loginDeviceMapper.insert(device);
 
+        log.info("用户 {} 新设备登录：{}", userId, deviceName);
         return device;
     }
 
@@ -140,6 +157,74 @@ public class SettingsServiceImpl implements SettingsService {
             throw new BusinessException(ResultCode.FORBIDDEN);
         }
         loginDeviceMapper.deleteById(deviceId);
+    }
+
+    // ===== 密码管理 =====
+
+    @Override
+    public boolean hasPassword(Long userId) {
+        User user = userMapper.selectById(userId);
+        return user != null && user.getPassword() != null && !user.getPassword().isEmpty();
+    }
+
+    @Override
+    public void setPassword(Long userId, String newPassword) {
+        // 校验密码长度
+        if (newPassword == null || newPassword.length() < 6 || newPassword.length() > 20) {
+            throw new BusinessException(ResultCode.PASSWORD_LENGTH_ERROR);
+        }
+
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BusinessException(ResultCode.USER_NOT_EXIST);
+        }
+
+        // 检查是否已设置密码
+        if (user.getPassword() != null && !user.getPassword().isEmpty()) {
+            throw new BusinessException(ResultCode.PASSWORD_ALREADY_SET);
+        }
+
+        // 加密并保存
+        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setUpdateTime(LocalDateTime.now());
+        userMapper.update(user);
+
+        log.info("用户 {} 设置登录密码成功", userId);
+    }
+
+    @Override
+    public void changePassword(Long userId, String oldPassword, String newPassword) {
+        // 校验密码长度
+        if (newPassword == null || newPassword.length() < 6 || newPassword.length() > 20) {
+            throw new BusinessException(ResultCode.PASSWORD_LENGTH_ERROR);
+        }
+
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BusinessException(ResultCode.USER_NOT_EXIST);
+        }
+
+        // 检查是否已设置密码
+        if (user.getPassword() == null || user.getPassword().isEmpty()) {
+            throw new BusinessException(ResultCode.PASSWORD_NOT_SET);
+        }
+
+        // 校验旧密码
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            throw new BusinessException(ResultCode.OLD_PASSWORD_ERROR);
+        }
+
+        // 新旧密码不能相同
+        if (passwordEncoder.matches(newPassword, user.getPassword())) {
+            throw new BusinessException(ResultCode.NEW_PASSWORD_SAME);
+        }
+
+        // 加密并保存新密码
+        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setUpdateTime(LocalDateTime.now());
+        userMapper.update(user);
+
+        log.info("用户 {} 修改登录密码成功", userId);
     }
 
     // ===== 账号注销 =====

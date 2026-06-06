@@ -38,6 +38,17 @@ public interface SettingsService {
     /** 移除登录设备 */
     void removeDevice(Long userId, Long deviceId);
 
+    // ===== 密码管理 =====
+
+    /** 检查是否已设置密码 */
+    boolean hasPassword(Long userId);
+
+    /** 设置密码（首次） */
+    void setPassword(Long userId, String newPassword);
+
+    /** 修改密码（需旧密码验证） */
+    void changePassword(Long userId, String oldPassword, String newPassword);
+
     // ===== 账号注销 =====
 
     /** 注销账号 */
