@@ -49,4 +49,7 @@ public interface NoteMapper {
 
     // 查询指定用户的笔记数量（按可见性统计）
     int countByUserIdAndVisibility(@Param("userId") Long userId, @Param("visibility") Integer visibility);
+
+    // 根据关注用户ID列表查询公开笔记（关联用户昵称头像，按时间倒序）
+    List<NoteDetailVO> selectByUserIds(@Param("userIds") List<Long> userIds);
 }

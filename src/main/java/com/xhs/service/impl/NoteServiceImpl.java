@@ -9,6 +9,7 @@ import com.xhs.dto.NoteDetailVO;
 import com.xhs.entity.Note;
 import com.xhs.interceptor.LoginInterceptor;
 import com.xhs.mapper.CollectionMapper;
+import com.xhs.mapper.FollowMapper;
 import com.xhs.mapper.NoteMapper;
 import com.xhs.mapper.NoteCollectionMapper;
 import com.xhs.service.NoteService;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -28,6 +30,7 @@ public class NoteServiceImpl implements NoteService {
     private final NoteMapper noteMapper;
     private final NoteCollectionMapper noteCollectionMapper;
     private final CollectionMapper collectionMapper;
+    private final FollowMapper followMapper;
 
     /**
      * 发布笔记
@@ -169,5 +172,21 @@ public class NoteServiceImpl implements NoteService {
     @Override
     public int countUserPublicNotes(Long userId) {
         return noteMapper.countByUserIdAndVisibility(userId, 0);
+    }
+
+    // ===== 关注笔记 =====
+
+    @Override
+    public PageResult<NoteDetailVO> followingNotes(int page, int size) {
+        Long userId = LoginInterceptor.LOGIN_USER.get();
+        // 获取关注的用户ID列表
+        List<Long> followingIds = followMapper.selectFollowingIds(userId);
+        if (followingIds == null || followingIds.isEmpty()) {
+            return PageResult.build(0L, Collections.emptyList());
+        }
+        PageHelper.startPage(page, size);
+        List<NoteDetailVO> list = noteMapper.selectByUserIds(followingIds);
+        PageInfo<NoteDetailVO> pageInfo = new PageInfo<>(list);
+        return PageResult.build(pageInfo.getTotal(), pageInfo.getList());
     }
 }

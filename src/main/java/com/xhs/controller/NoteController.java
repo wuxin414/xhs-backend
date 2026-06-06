@@ -27,12 +27,22 @@ public class NoteController {
     }
 
     /**
-     * 笔记分页列表（瀑布流）
+     * 笔记分页列表（瀑布流）—— 发现页
      */
     @GetMapping("/list")
     public Result<PageResult<NoteDetailVO>> list(@RequestParam(defaultValue = "1") int page,
                                                   @RequestParam(defaultValue = "10") int size) {
         PageResult<NoteDetailVO> pageResult = noteService.pageList(page, size);
+        return Result.success(pageResult);
+    }
+
+    /**
+     * 关注用户的笔记分页列表 —— 关注页
+     */
+    @GetMapping("/following")
+    public Result<PageResult<NoteDetailVO>> following(@RequestParam(defaultValue = "1") int page,
+                                                       @RequestParam(defaultValue = "10") int size) {
+        PageResult<NoteDetailVO> pageResult = noteService.followingNotes(page, size);
         return Result.success(pageResult);
     }
 

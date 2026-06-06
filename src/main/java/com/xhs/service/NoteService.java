@@ -55,4 +55,9 @@ public interface NoteService {
      * 统计某用户的公开笔记数量
      */
     int countUserPublicNotes(Long userId);
+
+    /**
+     * 获取关注用户的公开笔记分页列表
+     */
+    PageResult<NoteDetailVO> followingNotes(int page, int size);
 }

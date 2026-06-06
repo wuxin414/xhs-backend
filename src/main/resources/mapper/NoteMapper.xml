@@ -126,4 +126,22 @@
         where user_id = #{userId} and status = 0 and visibility = #{visibility}
     </select>
 
+    <!-- 根据关注用户ID列表查询公开笔记（关联用户昵称头像，按时间倒序） -->
+    <select id="selectByUserIds" resultMap="NoteDetailResultMap">
+        select n.*, u.nickname, u.avatar
+        from note n
+        left join user u on n.user_id = u.id
+        where n.status = 0 and n.visibility = 0
+        <if test="userIds != null and userIds.size() > 0">
+            and n.user_id in
+            <foreach collection="userIds" item="uid" open="(" separator="," close=")">
+                #{uid}
+            </foreach>
+        </if>
+        <if test="userIds == null or userIds.size() == 0">
+            and 1=0
+        </if>
+        order by n.create_time desc
+    </select>
+
 </mapper>
