@@ -7,6 +7,7 @@
         <result column="user_id" property="userId"/>
         <result column="font_size" property="fontSize"/>
         <result column="dark_mode" property="darkMode"/>
+        <result column="use_system_font" property="useSystemFont"/>
         <result column="auto_refresh" property="autoRefresh"/>
         <result column="create_time" property="createTime"/>
         <result column="update_time" property="updateTime"/>
@@ -17,13 +18,14 @@
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO user_settings (user_id, font_size, dark_mode, auto_refresh)
-        VALUES (#{userId}, #{fontSize}, #{darkMode}, #{autoRefresh})
+        INSERT INTO user_settings (user_id, font_size, dark_mode, use_system_font, auto_refresh)
+        VALUES (#{userId}, #{fontSize}, #{darkMode}, #{useSystemFont}, #{autoRefresh})
     </insert>
 
     <update id="updateByUserId">
         UPDATE user_settings
-        SET font_size = #{fontSize}, dark_mode = #{darkMode}, auto_refresh = #{autoRefresh},
+        SET font_size = #{fontSize}, dark_mode = #{darkMode},
+            use_system_font = #{useSystemFont}, auto_refresh = #{autoRefresh},
             update_time = NOW()
         WHERE user_id = #{userId}
     </update>

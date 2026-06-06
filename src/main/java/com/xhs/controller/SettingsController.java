@@ -39,8 +39,9 @@ public class SettingsController {
         Long userId = getUserId(request);
         Integer fontSize = body.containsKey("fontSize") ? ((Number) body.get("fontSize")).intValue() : null;
         Integer darkMode = body.containsKey("darkMode") ? ((Number) body.get("darkMode")).intValue() : null;
+        Integer useSystemFont = body.containsKey("useSystemFont") ? ((Number) body.get("useSystemFont")).intValue() : null;
         Integer autoRefresh = body.containsKey("autoRefresh") ? ((Number) body.get("autoRefresh")).intValue() : null;
-        return Result.success(settingsService.updateSettings(userId, fontSize, darkMode, autoRefresh));
+        return Result.success(settingsService.updateSettings(userId, fontSize, darkMode, useSystemFont, autoRefresh));
     }
 
     // ===== 第三方绑定 =====

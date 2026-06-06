@@ -12,5 +12,6 @@ public interface UserSettingMapper {
     int insert(UserSetting userSetting);
 
     int updateByUserId(@Param("userId") Long userId, @Param("fontSize") Integer fontSize,
-                       @Param("darkMode") Integer darkMode, @Param("autoRefresh") Integer autoRefresh);
+                       @Param("darkMode") Integer darkMode, @Param("useSystemFont") Integer useSystemFont,
+                       @Param("autoRefresh") Integer autoRefresh);
 }

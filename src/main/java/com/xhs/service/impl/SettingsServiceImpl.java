@@ -42,6 +42,7 @@ public class SettingsServiceImpl implements SettingsService {
             setting.setUserId(userId);
             setting.setFontSize(0);
             setting.setDarkMode(0);
+            setting.setUseSystemFont(1);  // 默认使用系统字体
             setAutoRefresh(1, setting);
             userSettingMapper.insert(setting);
             return setting;
@@ -50,12 +51,13 @@ public class SettingsServiceImpl implements SettingsService {
     }
 
     @Override
-    public UserSetting updateSettings(Long userId, Integer fontSize, Integer darkMode, Integer autoRefresh) {
+    public UserSetting updateSettings(Long userId, Integer fontSize, Integer darkMode, Integer useSystemFont, Integer autoRefresh) {
         UserSetting existing = userSettingMapper.findByUserId(userId);
         if (existing != null) {
             int rows = userSettingMapper.updateByUserId(userId,
                     fontSize != null ? fontSize : existing.getFontSize(),
                     darkMode != null ? darkMode : existing.getDarkMode(),
+                    useSystemFont != null ? useSystemFont : existing.getUseSystemFont(),
                     autoRefresh != null ? autoRefresh : existing.getAutoRefresh());
             if (rows > 0) {
                 return getSettings(userId);
@@ -65,6 +67,7 @@ public class SettingsServiceImpl implements SettingsService {
             newSetting.setUserId(userId);
             newSetting.setFontSize(fontSize != null ? fontSize : 0);
             newSetting.setDarkMode(darkMode != null ? darkMode : 0);
+            newSetting.setUseSystemFont(useSystemFont != null ? useSystemFont : 1);
             setAutoRefresh(autoRefresh != null ? autoRefresh : 1, newSetting);
             userSettingMapper.insert(newSetting);
             return newSetting;

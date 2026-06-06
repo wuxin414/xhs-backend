@@ -14,7 +14,7 @@ public interface SettingsService {
     UserSetting getSettings(Long userId);
 
     /** 更新用户设置 */
-    UserSetting updateSettings(Long userId, Integer fontSize, Integer darkMode, Integer autoRefresh);
+    UserSetting updateSettings(Long userId, Integer fontSize, Integer darkMode, Integer useSystemFont, Integer autoRefresh);
 
     // ===== 第三方绑定 =====
 

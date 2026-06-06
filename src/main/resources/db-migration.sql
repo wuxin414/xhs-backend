@@ -103,10 +103,14 @@ CREATE TABLE IF NOT EXISTS user_settings (
     user_id BIGINT NOT NULL UNIQUE COMMENT '用户ID',
     font_size INT DEFAULT 0 COMMENT '字体大小: -1=小, 0=默认(中), 1=大',
     dark_mode INT DEFAULT 0 COMMENT '深色模式: 0=关闭, 1=开启',
+    use_system_font INT DEFAULT 1 COMMENT '使用系统默认字体: 0=关闭, 1=开启',
     auto_refresh INT DEFAULT 1 COMMENT '自动刷新: 0=关闭, 1=开启',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
     update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户设置表';
+
+-- 9.1 兼容旧表：添加 use_system_font 字段（幂等）
+ALTER TABLE user_settings ADD COLUMN IF NOT EXISTS use_system_font INT DEFAULT 1 COMMENT '使用系统默认字体: 0=关闭, 1=开启';
 
 -- 10. 第三方账号绑定表（QQ、微信、微博等）
 CREATE TABLE IF NOT EXISTS user_bind_account (
