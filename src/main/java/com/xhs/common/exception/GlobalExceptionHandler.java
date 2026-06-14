@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.sql.SQLIntegrityConstraintViolationException;
 
+
+// 根据不同类型处理异常
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {

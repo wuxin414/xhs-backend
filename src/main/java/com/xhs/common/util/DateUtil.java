@@ -24,19 +24,22 @@ public class DateUtil {
 
     /**
      * Date → String（yyyy-MM-dd HH:mm:ss）
+     * 把数据库查出来的 Date 变成好看的字符串。
      */
     public static String formatDateTime(Date date) {
-        return date.toInstant()
-                .atZone(ZoneId.systemDefault())
-                .toLocalDateTime()
-                .format(DATETIME_FORMATTER);
+        return date.toInstant()  //把 Date 转成 时间戳对象
+                .atZone(ZoneId.systemDefault())  // 加上系统时区
+                .toLocalDateTime()  // 转成 Java8 新时间
+                .format(DATETIME_FORMATTER);  // 格式化成字符串
     }
 
     /**
      * String → Date（yyyy-MM-dd HH:mm:ss）
+     * 把字符串转成日期，存数据库用。
      */
     public static Date parseDateTime(String str) {
         LocalDateTime localDateTime = LocalDateTime.parse(str, DATETIME_FORMATTER);
+        // 加上时区 → 转成时间戳 → 最后转成 Date 返回
         return Date.from(localDateTime.atZone(ZoneId.systemDefault()).toInstant());
     }
 

@@ -19,8 +19,10 @@ public class JwtUtil {
     @Value("${jwt.expiration-ms}")
     private long expirationMs;
 
+    //用来给 token 签名用
     private SecretKey secretKey;
 
+    //项目启动是自动执行 init() 一次
     @PostConstruct
     public void init() {
         // 用 HMAC-SHA256
@@ -36,12 +38,12 @@ public class JwtUtil {
     public String generateToken(Long userId, String username) {
         Date now = new Date();
         return Jwts.builder()
-                .subject(String.valueOf(userId))
-                .claim("username", username)
-                .issuedAt(now)
-                .expiration(new Date(now.getTime() + expirationMs))
-                .signWith(secretKey)
-                .compact();
+                .subject(String.valueOf(userId))  //标准字段，存用户 ID
+                .claim("username", username)   //自定义键值对，存用户名
+                .issuedAt(now)    //签发时间
+                .expiration(new Date(now.getTime() + expirationMs))  //过期时间
+                .signWith(secretKey)  //用密钥签名
+                .compact();  //压缩成字符串
     }
 
     /**
@@ -49,11 +51,18 @@ public class JwtUtil {
      */
     public Claims parseToken(String token) {
         return Jwts.parser()
-                .verifyWith(secretKey)
+                .verifyWith(secretKey)  //用同一个密钥校验签名
                 .build()
-                .parseSignedClaims(token)
-                .getPayload();
+                .parseSignedClaims(token)  //解析并拿到签名
+                .getPayload();  //拿到payload（所有数据）
     }
+    /*
+      只要签名不对、过期、格式错，直接抛异常。
+      返回的 Claims 就是一个 Map，包含：
+      sub → userId
+      username → 你存的用户名
+      iat、exp → 签发 / 过期时间
+     */
 
     /**
      * 从 Token 取 userId

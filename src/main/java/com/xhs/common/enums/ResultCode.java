@@ -36,9 +36,11 @@ public enum ResultCode {
     FAVORITE_ALREADY(5001, "已收藏该笔记"),
     FAVORITE_NOT_EXIST(5002, "未收藏该笔记");
 
+
+    // 这两个字段，用来存 码 和 消息
     private final Integer code;
     private final String message;
-
+    // 构造方法：给枚举赋值
     ResultCode(Integer code, String message) {
         this.code = code;
         this.message = message;

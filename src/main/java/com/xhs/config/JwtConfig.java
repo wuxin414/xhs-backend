@@ -1,5 +1,6 @@
 package com.xhs.config;
 
+import jakarta.annotation.PostConstruct;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Component;
 @Component
 @ConfigurationProperties(prefix = "jwt")
 public class JwtConfig {
-    private String secret = "xhs_backend_secret_key_2026"; // 密钥，可自定义
-    private Long expiration = 86400000L; // 过期时间，默认1天
+    //到 application.yml 中修改对应的值
+    private String secret;
+    private Long expirationMs;
 }

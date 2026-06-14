@@ -69,3 +69,10 @@ public class LoginInterceptor implements HandlerInterceptor {
         LOGIN_USER.remove();
     }
 }
+
+/*
+  核心机制: `ThreadLocal<Long>` 存储当前请求的用户ID
+  工作流程: 请求到达 → `preHandle()` 解析 Token → 存入 ThreadLocal → Controller/Service 通过 `getCurrentUserId()` 获取 → `afterCompletion()` 清除
+  为什么用 ThreadLocal: 每个HTTP请求对应一个线程，ThreadLocal 天然隔离，无需传递参数。请求结束自动清除，安全，不混乱。
+  注册位置: `WebConfig.addInterceptors()` 中注册，排除 `/user/login` 和 `/user/register`
+ */

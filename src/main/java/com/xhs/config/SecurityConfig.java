@@ -16,13 +16,17 @@ public class SecurityConfig {
         http
                 // 关闭 CSRF（前后端分离项目必须关）
                 .csrf(csrf -> csrf.disable())
+
+                // 因为使用自定义 JWT 认证
                 // 关闭默认的表单登录
                 .formLogin(form -> form.disable())
                 // 关闭 HTTP Basic 认证
                 .httpBasic(basic -> basic.disable())
-                // 不创建 session（JWT 无状态）
+
+                // 无状态会话，不创建 session（JWT 无状态）
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                // 所有请求都放行，交给我们自己的 LoginInterceptor 处理
+
+                // 所有请求放行到 Controller 层，由 LoginInterceptor 统一鉴权
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
 
         return http.build();
