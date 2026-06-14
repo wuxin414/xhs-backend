@@ -1,5 +1,0 @@
-# 项目实体类说明
-- 所有实体类字段名与数据库列名一一对应，遵循小驼峰命名规范
-- 使用 @Data 注解简化 getter/setter/toString 等方法
-- LocalDateTime 类型对应 MySQL datetime，是推荐的日期处理方式
-- 后续新增实体类请统一遵循以上规范
